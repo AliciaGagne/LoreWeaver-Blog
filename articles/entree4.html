@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Entrée 4 - Lore Weaver</title>
+
+  <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+      <header class="site-header">
+        <div class="container">
+            <a class="logo" href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">
+                Blogue | Lore Weaver
+            </a>
+
+            <nav aria-label="Navigation principale">
+                <a href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">Accueil</a>
+                <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles.html">Articles</a>
+                <a href="https://github.com/AliciaGagne"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    GitHub
+                </a>
+            </nav>
+        </div>
+    </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">JOURNAL DE DEVELOPPEMENT</p>
+      <article>
+        <br/>
+        <h2 style="color: var(--text)">Entrée 4 : Modernisation de Lore Weaver avec React, Prisma, Neon et Render</h2>
+  
+        <p>
+          <time datetime="2026-11-18">
+            12 décembre 2026
+          </time>
+        </p>
+
+        <p>
+          Depuis ma dernière entrée de blogue, j'ai apporté plusieurs changements importants à l'architecture de Lore Weaver. Après avoir 
+          mis en place mon serveur Express et conçu ma base de données PostgreSQL, j'ai commencé à intégrer de nouveaux outils afin de 
+          faciliter le développement et de rendre mon application accessible en ligne.
+        </p>
+
+        <p>
+          J'ai notamment remplacé mon interface HTML, CSS et JavaScript traditionnelle par React, choisi Neon pour héberger ma base de 
+          données PostgreSQL, intégré Prisma comme ORM et déployé mon application sur Render.
+        </p>
+        
+        <p>
+          Ces changements m'ont permis de faire progresser considérablement mon projet, mais ils ont également entraîné plusieurs 
+          difficultés, particulièrement en ce qui concerne l'installation des dépendances, les vulnérabilités signalées par npm et la
+          configuration des différents environnements.
+        </p>
+  
+        <h3>Passage à React</h3>
+  
+        <p>
+          J'ai d'abord décidé d'utiliser React pour le frontend de Lore Weaver. Jusqu'à présent, mon application utilisait principalement
+          des fichiers HTML, CSS et JavaScript classiques.
+        </p>
+  
+        <p>
+          Bien que cette approche ait été suffisante pour développer ma première page d'accueil, je souhaitais maintenant mettre en place 
+          une interface plus dynamique, notamment pour la gestion des comptes utilisateurs et, éventuellement, des univers fictifs. J'ai 
+          donc installé React avec Vite dans un dossier <i>client</i>, séparé du backend Express.
+        </p>
+
+        <p>
+          Cette nouvelle organisation me permet de distinguer les responsabilités des deux parties de mon application. React s'occupe de 
+          l'interface utilisateur, tandis qu'Express traite les requêtes API et communique avec PostgreSQL.
+        </p>
+
+        <p>
+          En développement, les deux serveurs fonctionnent sur des ports différents : Vite utilise le port 5173 et Express le port 3000. 
+          Pour permettre à React de communiquer avec Express, j'ai configuré un proxy dans <i>vite.config.js</i>. J'ai également installé React
+          Router afin de permettre la navigation entre plusieurs pages, notamment l'accueil, l'inscription, la connexion et une page 
+          d'erreur 404.
+        </p>
+  
+        <p>
+          L'intégration de React n'a pas été entièrement simple. Après avoir configuré mes pages et leurs routes, j'ai rencontré une 
+          erreur indiquant que certains composants n'exportaient pas de valeur <i>default</i>. Cette erreur empêchait React de charger 
+          correctement l'application et provoquait l'affichage d'une page blanche.
+        </p>
+  
+        <p>
+          Je ne comprenais pas que ma console me montre ce message d’erreur puisque la valeur <i>default</i> avait bien été inclue dans 
+          mes dossiers. Le premier test que j’ai effectué a donc été de réécrire les instructions <i>export</i> default de mes composants. 
+          Cette solution a, à ma surprise, fonctionné. Mon hypothèse est qu’une erreur se soit glissé à mon insu et que je l’ai corrigée 
+          en réécrivant la ligne correctement ou que je n’ai pas enregistré les modifications correctement la première fois.
+        </p>
+  
+        <p>
+          J'ai également rencontré une erreur HTTP 502 lors d'une requête vers <i>/api/health</i>. Après avoir examiné la configuration de Vite 
+          et d'Express, j'ai constaté que le serveur backend n'était pas démarré. Le proxy Vite ne pouvait donc pas transmettre 
+          correctement la requête.
+        </p>
+
+        <p>
+          Cette difficulté m'a permis de mieux comprendre la séparation entre le frontend et le backend, ainsi que le rôle du proxy dans 
+          leur communication.
+        </p>
+
+
+
+
+        
+        <h3>Hébergement de PostgreSQL avec Neon</h3>
+  
+        <p>
+          J’avais pour plan d’utiliser Render pour héberger mon application web. Néanmoins, en raison des limitations du plan offert 
+          gratuitement par cet outil, je devais maintenant trouver une solution pour héberger cette base de données en ligne afin 
+          qu'elle puisse être utilisée par mon application déployée. 
+        </p>
+  
+        <p>
+          Neon m'a semblé approprié puisque le service propose un hébergement PostgreSQL avec une offre gratuite et permet de créer 
+          différentes branches d'une base de données. J'ai pu conserver le modèle relationnel que j’avais créé antérieurement, composé 
+          de neuf tables, notamment celles des utilisateurs, des univers, des personnages, des lieux, des factions, des événements et 
+          des relations.
+        </p>
+  
+        <p>
+          J’ai eu un peu de difficulté à comprendre la configuration des connexions. Neon propose notamment des connexions mutualisées
+          (<i>pooled</i>) et directes (<i>unpooled</i>), qui ne sont pas nécessairement utilisées pour les mêmes opérations. 
+        </p>
+  
+        <p>
+          J'ai également découvert l'importance de séparer les environnements de développement et de production. Neon offre la création 
+          de plus d’une branche, ce qui me permet d’avoir une branche de développement sur laquelle effectuer mes tests et une branche 
+          de production pour les vrais utilisateurs.
+        </p>
+
+        <p>
+          Lors d'un test de création de compte, un utilisateur fictif a été enregistré dans la base de production plutôt que dans celle 
+          de développement. Cette erreur provenait de la configuration de mes variables d'environnement.
+        </p>
+
+        <p>
+          J'ai donc revu l'utilisation de mon fichier <i>.env</i> et des chaînes de connexion afin que mon serveur local puisse utiliser 
+          la branche de développement, tandis que mon application Render conserve la connexion de production. 
+        </p>
+
+        <p>
+          Avec ces modifications, je souhaite séparer plus clairement les tests locaux de l’application web qui sera éventuellement à la 
+          disposition d’utilisateurs.
+        </p>
+  
+        <h3>Intégration de l'ORM Prisma</h3>
+  
+        <p>
+          Pour faciliter les interactions entre Express et PostgreSQL, j'ai décidé d'utiliser Prisma ORM.
+        </p>
+  
+        <p>
+          Auparavant, je prévoyais d'effectuer directement mes requêtes SQL depuis Node.js à l'aide de la bibliothèque <i>pg.</i> 
+          Bien que cette solution soit tout à fait possible, Prisma offre plusieurs fonctionnalités intéressantes pour mon projet, 
+          notamment la représentation des tables sous forme de modèles, la génération d'un client et la gestion des migrations.
+        </p>
+
+        <p>
+          J’ai corrigé ces erreurs une à une en revoyant les chemins d'importation, en installant les dépendances nécessaires et en
+          relançant les tests. Cette expérience m'a appris qu'il est préférable de vérifier le fonctionnement du projet après chaque
+          modification importante plutôt que d'attendre que plusieurs changements soient terminés. En effet, il devient plus difficile de
+          comprendre quelle modification a causé un problème lorsque beaucoup de modifications ont été effectuées.
+        </p>
+
+        <p>
+          Lors de l’entretien de mi-parcours, l’utilisation d’un ORM (Object-Relational Mapping) m’a été conseillée par mon professeur
+          ce qui m’a amenée à rechercher l'utilité de cet outil. Mon choix de Prisma est documenté plus en détail dans mon 
+          <a href="https://github.com/AliciaGagne/LoreWeaver/blob/main/doc/adr/003-choix-prisma.md">ADR-003</a>, dans lequel je compare 
+          cette solution à Sequelize et à l'utilisation directe de SQL avec pg.
+        </p>
+
+        <p>
+          <b>Première difficulté : l'installation et les vulnérabilités npm</b>
+        </p>
+
+        <p>
+          L'installation de Prisma a été une étape plus difficile. J’ai utilisé l’intelligence artificielle à travers Chat GPT pour 
+          m’assister dans mes démarches.
+        </p>
+
+        <p>
+          Lorsque j'ai initialement exécuté la commande <i>npm install prisma --save-dev</i>, npm m'a signalé une vulnérabilité de 
+          sévérité élevée. J'ai donc utilisé <i>npm audit</i> pour obtenir davantage d'informations et <i>npm audit fix</i> pour tenter 
+          de résoudre le problème.
+        </p>
+
+        <p>
+          Le rapport indiquait plusieurs avis de sécurité associés à la bibliothèque tar, utilisée indirectement par certaines 
+          dépendances de Prisma. Les problèmes signalés concernaient notamment le traitement des archives et des liens symboliques.
+        </p>
+
+        <p>
+          J'ai également obtenu des avertissements concernant les scripts d'installation de certaines dépendances, notamment 
+          <i>esbuild</i>. Ces avertissements concernaient l'autorisation d'exécuter les scripts d'installation et ne représentaient 
+          pas, à eux seuls, une nouvelle vulnérabilité.
+        </p>
+
+        <p>
+          Pour comprendre l'origine de ces messages, j'ai utilisé plusieurs commandes :
+        </p>
+
+        <p>
+          <ul>
+            <li><i>npm audit</i> pour consulter les vulnérabilités signalées ;</li>
+            <li><i>npm explain tar</i> pour identifier la chaîne de dépendances concernée ;</li>
+            <li><i>npm list prisma esbuild</i> pour examiner les versions installées ;</li>
+            <li><i>npm install-scripts ls</i> pour consulter les scripts d'installation nécessitant une autorisation.</li>
+          </ul>
+        </p>
+
+        <p>
+          Ces vérifications m'ont notamment permis de constater que la version initialement installée de Prisma était 
+          <i>8.0.0-rc.39</i>, une version candidate plutôt qu'une version stable. J'ai donc remplacé cette installation par 
+          Prisma <i>7.10.1</i>.
+        </p>
+
+        <p>
+          <b>Deuxième difficulté : une vulnérabilité dans une dépendance indirecte</b>
+        </p>
+
+        <p> 
+          Le changement de version a permis de retirer la dépendance problématique <i>tar</i> de mon installation, mais un nouveau 
+          rapport npm audit signalait toujours des vulnérabilités. Cette fois, le problème concernait la bibliothèque <i>effect</i>, 
+          utilisée indirectement par <i>@prisma/config</i>.
+        </p>
+
+        <p>
+          La commande <i>npm explain effect</i> m'a permis de déterminer la chaîne de dépendances suivante : <br/>
+          <i>prisma@7.10.1 → @prisma/config@7.10.1 → effect@3.20.0</i>.
+        </p>
+
+        <p>
+          Le rapport associait cette version de <i>effect</i> à une vulnérabilité de type ReDoS (<i>Regular Expression Denial of 
+          Service</i>), c'est-à-dire un problème pouvant provoquer une consommation excessive de ressources lors du traitement de 
+          certaines expressions régulières.
+        </p>
+
+        <p>
+          L'utilisation de <i>npm audit fix</i> ne suffisait pas à résoudre cette situation. De plus, npm proposait l'option 
+          <i>--force</i>, mais celle-ci entraînait un changement majeur de version de Prisma. Je souhaitais éviter d'introduire de 
+          nouveaux problèmes de compatibilité simplement pour faire disparaître l'avertissement.
+        </p>
+
+        <p>
+          Avec l'aide de ChatGPT, j'ai exploré une autre possibilité : utiliser la propriété overrides du fichier <i>package.json</i> 
+          afin de remplacer une dépendance indirecte par une version corrigée.
+        </p>
+
+        <p>
+          La configuration recommandée était la suivante :<br/>
+          "overrides": { <br/>
+          "@prisma/config": { <br/>
+          "effect": "3.22.1" <br/>
+          }<br/>
+          }
+        </p>
+
+        <p>
+          Cette solution permettait de cibler précisément la dépendance concernée sans remplacer l'ensemble de Prisma.
+        </p>
+        
+        <p>
+          Cette expérience m'a surtout appris qu'il est important de comprendre les résultats de <i>npm audit</i> avant d'appliquer 
+          automatiquement les corrections proposées. Une vulnérabilité dans une dépendance indirecte nécessite parfois d'examiner 
+          plusieurs niveaux de dépendances pour identifier son origine.
+        </p>
+        
+        <p>
+          Elle m'a également permis de mieux comprendre le rôle des fichiers <i>package.json</i> et <i>package-lock.json</i> dans la 
+          gestion des versions.
+        </p>
+        
+        <h3>Utilisation de l'intelligence artificielle</h3>
+
+        <p>
+          Pour résoudre ces difficultés, j'ai utilisé ChatGPT comme outil d'assistance technique. Je lui ai notamment demandé comment 
+          intégrer Prisma à Lore Weaver, puis je lui ai transmis les résultats de plusieurs commandes npm afin de mieux comprendre les
+          vulnérabilités signalées et d'évaluer différentes solutions.
+        </p>
+
+        <p>
+          Les réponses m'ont aidée à distinguer les vulnérabilités proprement dites des avertissements concernant les scripts 
+          d'installation, à comprendre les dépendances transitives et à découvrir la propriété <i>overrides</i>. J'ai ensuite utilisé
+          ces informations pour effectuer les modifications nécessaires à mon projet.
+        </p>
+
+        <p>
+          La conversation utilisée pendant cette recherche et ce débogage est disponible ici : <br/>
+          <a href="https://chatgpt.com/share/6b118248-b3ec-83e8-9c41-c9f47f0c078d">Transcription de ma conversation avec ChatGPT</a>
+        </p>
+
+        <p>
+          Cette utilisation de l'IA m'a été particulièrement utile pour interpréter les messages d'erreur et comprendre le fonctionnement
+          des outils que je découvrais. Elle ne remplaçait toutefois pas les vérifications effectuées dans mon terminal et dans mon 
+          projet.
+        </p>
+
+        <h3>Configuration de Prisma et de la base existante</h3>
+
+        <p>
+          La dernière difficulté rencontrée avec cet outil concerne la configuration initiale de Prisma. Lorsque j'ai exécuté <i>npx prisma 
+          validate</i>, Prisma ne trouvait pas le fichier <i>schema.prisma</i> nécessaire à son fonctionnement.
+        </p>
+
+        <p>
+          Après avoir corrigé l'organisation des fichiers, j'ai pu configurer <i>prisma.config.ts</i> et utiliser 
+          <i>npx prisma db pull</i> pour récupérer la structure de ma base PostgreSQL existante.
+        </p>
+
+        <p>
+          Contrairement à un projet dans lequel Prisma crée les tables dès le départ, j'avais déjà conçu et créé mes tables 
+          manuellement. J'ai donc dû adapter mon utilisation de Prisma à cette situation.
+        </p>
+
+        <p>
+          J'ai notamment commencé à intégrer Prisma Migrate à l'aide d'une migration initiale appelée 0_init. Cette procédure, 
+          appelée baselining, permet de représenter la structure actuelle de la base dans l'historique des migrations, sans recréer 
+          les tables existantes.
+        </p>
+
+        <p>
+          J'ai également dû porter une attention particulière à certaines contraintes SQL qui ne sont pas entièrement représentées par 
+          Prisma, comme mes index uniques insensibles à la casse et la contrainte empêchant un personnage d'établir une relation avec 
+          lui-même.
+        </p>
+
+        <h3>Déploiement de l'application avec Render</h3>
+
+        <p>
+          J'ai commencé à héberger Lore Weaver sur Render. Mon objectif était de rendre l'application accessible en ligne, conformément 
+          aux exigences du cours INF 1410.
+        </p>
+        
+        <p>
+          Render m'a permis de relier mon dépôt GitHub au service d'hébergement et de configurer les commandes nécessaires pour installer
+          les dépendances, générer Prisma Client, compiler React et démarrer Express.
+        </p>
+
+        <p>
+          La principale difficulté consistait à adapter mon architecture locale, composée de deux serveurs distincts, à un environnement
+          de production. J'ai donc configuré Express pour qu'il puisse servir les fichiers compilés de React en production, tout en 
+          continuant à gérer les routes de mon API.
+        </p>
+        
+        <p>
+          J'ai également dû vérifier que les variables d'environnement nécessaires à Prisma et PostgreSQL étaient correctement configurées.
+        </p>
+
+        <p>
+          Cette étape m'a permis de mieux comprendre la différence entre un environnement local de développement et une application 
+          réellement déployée sur un serveur distant. Le fait que Render puisse être connecté avec GitHub et utiliser mon dépôt pour 
+          Lore Weaver a grandement facilité le processus.
+        </p>
+
+        <h3>Tests automatisés et intégration continue </h3>
+        
+        <p> 
+          L'intégration de ces nouveaux outils m'a également amenée à adapter mon pipeline GitHub Actions. En plus des tests Express 
+          existants, je devais maintenant installer les dépendances du frontend React, compiler l'application et générer Prisma Client.
+        </p>
+        
+        <p>
+          J'ai rencontré un problème lorsque la génération de Prisma Client tentait de récupérer une variable d'environnement destinée à 
+          la connexion PostgreSQL, alors que cette variable n'était pas disponible dans GitHub Actions.
+        </p>
+        
+        <p>
+          J'ai corrigé ce problème en adaptant la configuration de Prisma pour que la génération du client ne nécessite pas 
+          obligatoirement une connexion à la base de données.
+        </p>
+        
+        <p>
+          J'ai également organisé mes tests afin que ceux qui nécessitent une connexion réelle à PostgreSQL puissent être exécutés séparément des tests automatisés ordinaires.
+        </p>
+        
+        <p>
+          Cette séparation permet de vérifier les fonctionnalités principales sans exposer les identifiants de la base de données de 
+          production dans le pipeline CI.
+        </p>
+
+        <h3>Ce que j'ai appris</h3>
+
+        <p>
+          Cette période de développement a été particulièrement instructive, car j'ai dû apprendre à utiliser plusieurs outils qui 
+          interagissent entre eux.
+        </p>
+
+        <p>
+          L'intégration de React m'a permis de mieux comprendre la séparation entre le frontend et le backend. L'utilisation de Neon et 
+          Render m'a familiarisée avec l'hébergement d'une application et la gestion des variables d'environnement.
+        </p>
+
+        <p>
+          Prisma m'a permis de découvrir les ORM, les dépendances transitives et les migrations de bases de données. La difficulté que 
+          j'ai rencontrée lors de l'installation de Prisma m'a aussi rappelé l'importance de prendre les vulnérabilités logicielles au 
+          sérieux, particulièrement dans un projet qui devra gérer des comptes utilisateurs.
+        </p>
+        
+        <p>
+          Avec du recul, j'aurais probablement gagné du temps en vérifiant plus tôt les versions installées de mes dépendances et en 
+          séparant dès le départ les environnements de développement et de production.
+        </p>
+
+        <p>
+          Malgré les difficultés, ces changements ont rendu l'architecture de Lore Weaver plus structurée et mieux adaptée aux 
+          fonctionnalités que je souhaite développer.
+        </p>
+
+        <h3>Les prochaines étapes</h3>
+
+        <p>
+          Maintenant que React, Prisma, Neon et Render sont intégrés au projet, je souhaite poursuivre le développement des 
+          fonctionnalités principales de Lore Weaver.
+        </p>
+
+        <p>
+          J'ai commencé à mettre en place l'inscription des utilisateurs avec Express, Prisma et Argon2id afin de ne pas enregistrer 
+          les mots de passe en clair dans PostgreSQL. Je détaillerai les démarches effectuées lors de mon prochain article.
+        </p>
+
+        <p>
+          La prochaine étape consistera à développer la connexion des utilisateurs, à gérer leurs sessions et à relier les formulaires 
+          React au backend.
+        </p>
+
+        <p>
+          Je souhaite également poursuivre l'utilisation de Prisma Migrate pour gérer les prochaines modifications de ma base de données,
+          ainsi qu'améliorer mon utilisation de Git en travaillant avec des branches dédiées et des pull requests. Je n’ai jamais 
+          utilisé les branches de Git auparavant. Ce projet constitue ma première utilisation de GitHub et je découvre plusieurs 
+          fonctionnalités de l’outil au fur et à mesure.
+        </p>
+
+        <p>
+          Mon objectif demeure de développer une première version fonctionnelle de Lore Weaver, permettant à un utilisateur de créer un 
+          compte, de se connecter et de commencer à gérer ses propres univers fictifs.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Lore Weaver - Blogue de développement</p>
+  </footer>
+
+</body>
+</html>

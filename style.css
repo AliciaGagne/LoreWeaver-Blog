@@ -228,3 +228,8 @@ article i {
   color: #e8ccae;
   font-style: italic;
 }
+
+article b {
+  color: #e8ccae;
+  font-style: bold;
+}

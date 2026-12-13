@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Entrée 5 - Lore Weaver</title>
+
+  <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">
+        Blogue | Lore Weaver
+      </a>
+
+      <nav aria-label="Navigation principale">
+        <a href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">Accueil</a>
+        <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles.html">Articles</a>
+        <a href="https://github.com/AliciaGagne"
+           target="_blank"
+           rel="noopener noreferrer">
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">JOURNAL DE DEVELOPPEMENT</p>
+      <article>
+        <br/>
+        <h2 style="color: var(--text)">Entrée 5 : Authentification, débogage et gestion du code source de Lore Weaver</h2>
+
+        <p>
+          <time datetime="2026-12-13">
+            13 décembre 2026
+          </time>
+        </p>
+
+        <p><b>Introduction</b></p>
+
+        <p>
+          Depuis ma dernière entrée de blogue, j'ai poursuivi le développement de Lore Weaver en
+          me concentrant principalement sur l'authentification des utilisateurs. Après avoir intégré
+          React, Prisma, Neon et Render, je souhaitais maintenant utiliser ces outils pour mettre en
+          place des fonctionnalités concrètes.
+        </p>
+
+        <p>
+          Mon objectif était de permettre à un utilisateur de créer un compte, de se connecter, de
+          conserver sa session et de se déconnecter depuis l'interface web. Je souhaitais également
+          sécuriser ces opérations et continuer à améliorer mes méthodes de travail, notamment en
+          utilisant davantage les branches et les Pull Requests sur GitHub.
+        </p>
+
+        <p>
+          Cette période a été marquée par plusieurs réussites, mais aussi par de nombreuses erreurs
+          de programmation. Certaines étaient relativement simples, comme un mauvais nom de
+          dossier ou un import incorrect. D'autres m'ont demandé davantage de réflexion, notamment
+          les problèmes liés au fonctionnement d'Express, à la gestion des sessions et à la
+          synchronisation entre React et le backend.
+        </p>
+
+        <p>
+          J'ai continué à utiliser ChatGPT pour m'accompagner pendant le développement. Cette
+          utilisation m'a permis de découvrir plusieurs outils et mécanismes, mais m'a aussi amenée à
+          réfléchir à la manière dont je vérifie les solutions proposées et à l'importance de comprendre
+          le code avant de l'intégrer.
+        </p>
+
+        <h3>1. Mise en place de l'inscription et de l'authentification</h3>
+
+        <p><b>Inscription avec Express, Prisma et Argon2id</b></p>
+
+        <p>
+          J'ai commencé par développer l'inscription des utilisateurs, qui constituait une étape
+          essentielle pour Lore Weaver.
+        </p>
+
+        <p>
+          Mon backend utilise Express pour recevoir les requêtes HTTP et Prisma pour communiquer
+          avec ma base PostgreSQL hébergée sur Neon. L'inscription permet maintenant à un
+          utilisateur de fournir un pseudonyme, une adresse courriel et un mot de passe.
+        </p>
+
+        <p>
+          Je ne souhaitais évidemment pas enregistrer les mots de passe en clair. J'ai donc choisi
+          d'utiliser Argon2id, un algorithme de hachage conçu pour le stockage sécurisé des mots de
+          passe.
+        </p>
+
+        <p>
+          Lorsqu'un utilisateur s'inscrit, le serveur valide les informations reçues, hache son mot de
+          passe, puis enregistre les données dans la table utilisateur.
+        </p>
+
+        <p>
+          J'ai également conservé les contraintes d'unicité sur les pseudonymes et les adresses
+          courriel afin d'éviter la création de comptes en double.
+        </p>
+
+        <p>
+          Pour vérifier le fonctionnement de cette première fonctionnalité, j'ai utilisé curl afin
+          d'envoyer directement des requêtes HTTP à mon serveur Express. Cette méthode m'a
+          permis de tester le backend indépendamment de React, qui n'était pas encore relié au
+          système d'inscription.
+        </p>
+
+        <p><b>Connexion et gestion des sessions</b></p>
+
+        <p>
+          Après l'inscription, j'ai développé la connexion des utilisateurs.
+        </p>
+
+        <p>
+          Lorsqu'une personne soumet son adresse courriel et son mot de passe, le serveur
+          recherche le compte correspondant dans PostgreSQL et vérifie le mot de passe à l'aide
+          d'Argon2.
+        </p>
+
+        <p>
+          Pour gérer les connexions, j’utilise express-session. Les sessions sont enregistrées
+          dans PostgreSQL à l'aide de connect-pg-simple. Le navigateur conserve un cookie
+          contenant un identifiant de session, tandis que les informations nécessaires à la session
+          demeurent côté serveur.
+        </p>
+
+        <p>
+          J'ai développé trois routes importantes :
+        </p>
+
+        <ul>
+          <li><i>POST /api/auth/login</i> pour connecter un utilisateur ;</li>
+          <li><i>GET /api/auth/me</i> pour vérifier si une session authentifiée existe ;</li>
+          <li><i>POST /api/auth/logout</i> pour déconnecter l'utilisateur.</li>
+        </ul>
+
+        <p>
+          J'ai utilisé la régénération des sessions lors de la connexion afin de réduire le risque de
+          fixation de session, une vulnérabilité qui permettrait à une personne d’utiliser l’identifiant de
+          session d’une autre personne.
+        </p>
+
+        <p>
+          J'ai ensuite testé le parcours complet avec curl : connexion, récupération de l'utilisateur
+          connecté, déconnexion, puis nouvelle tentative d'accès à <i>/api/auth/me</i>.
+        </p>
+
+        <p>
+          J’ai obtenu une réponse HTTP 401 Unauthorized après la déconnexion, ce qui m'a
+          permis de confirmer que l'ancienne session ne permettait plus d'accéder aux informations de
+          l'utilisateur.
+        </p>
+
+        <p><b>Sécurisation des requêtes</b></p>
+
+        <p>
+          J'ai ajouté deux protections supplémentaires.
+        </p>
+
+        <p>
+          La première est une limitation des tentatives de connexion avec express-rate-limit.
+          Elle limite les requêtes reçues par l'endpoint de connexion à dix tentatives par adresse IP
+          sur une période de quinze minutes.
+        </p>
+
+        <p>
+          J'ai testé cette protection en envoyant onze requêtes successives avec de faux identifiants.
+          Les premières requêtes retournaient 401 Unauthorized, tandis que la onzième retournait
+          429 Too Many Requests.
+        </p>
+
+        <p>
+          Au départ, la onzième requête retournait encore 401. En ajoutant
+          <i>“skipFailedRequests: false”</i> à <i>authLimiter.js</i>, je me suis assurée que les tentatives
+          de connexion échouées sont prises en compte dans la limite mise en place. Après avoir arrêté
+          et redémarré le serveur, la onzième requête a bien retourné 429 Too Many Requests.
+        </p>
+
+        <p>
+          La deuxième protection concerne les attaques CSRF (Cross-Site Request Forgery). Puisque
+          Lore Weaver utilise des cookies de session, j'ai ajouté une vérification de l'origine des
+          requêtes et un jeton CSRF associé à la session.
+        </p>
+
+        <p>
+          Pour les requêtes qui modifient des données, le serveur vérifie maintenant que l'origine est
+          autorisée et que le jeton reçu correspond à celui enregistré dans la session. J'ai créé des
+          tests automatisés pour vérifier notamment qu'une requête valide est acceptée et qu'une
+          requête sans jeton ou avec un jeton incorrect est refusée.
+        </p>
+
+        <p>
+          Ces mécanismes constituent une première couche de sécurité. Je prévois néanmoins de
+          poursuivre les vérifications avant d'activer publiquement l'inscription et la connexion sur
+          Render.
+        </p>
+
+        <h3>2. Intégration des formulaires dans React</h3>
+
+        <p>
+          Une fois le backend fonctionnel, j'ai développé les formulaires d'inscription et de connexion
+          dans mon frontend React.
+        </p>
+
+        <p>
+          J'ai créé un service JavaScript centralisant les requêtes vers les routes d'authentification. Ce
+          service s'occupe notamment de récupérer les jetons CSRF, de transmettre les données des
+          formulaires et d'interpréter les réponses HTTP.
+        </p>
+
+        <p>
+          Cette organisation m'évite de dupliquer la logique de communication avec Express dans
+          plusieurs composants. J'ai ensuite connecté mes pages React à ce service.
+        </p>
+
+        <p>
+          Le formulaire d'inscription permet maintenant de créer un utilisateur directement depuis le
+          navigateur. J'ai vérifié qu'un compte créé avec ce formulaire apparaissait bien dans ma base
+          Neon de développement.
+        </p>
+
+        <p>
+          Le formulaire de connexion permet quant à lui de créer une session authentifiée. J'ai vérifié
+          que celle-ci demeurait active après l'actualisation de la page.
+        </p>
+
+        <p><b>Gestion de l'utilisateur connecté avec React Context</b></p>
+
+        <p>
+          Pour permettre à plusieurs composants React de connaître l'état de connexion, j'ai utilisé
+          AuthContext.
+        </p>
+
+        <p>
+          Ce contexte conserve les informations publiques de l'utilisateur connecté et permet aux
+          composants de savoir si une session est active. J'ai ainsi pu adapter la navigation de Lore
+          Weaver selon l'état de l'utilisateur.
+        </p>
+
+        <p>
+          Lorsqu'une personne n'est pas connectée, elle voit les liens d'inscription et de connexion.
+          Lorsqu'elle est connectée, ces liens sont remplacés par une icône de profil ouvrant un menu
+          déroulant. Ce menu affiche le pseudonyme de l'utilisateur et permet de se déconnecter.
+        </p>
+
+        <p>
+          Une difficulté supplémentaire est apparue lors de cette intégration : même après une
+          connexion réussie, l'interface continuait à afficher l'état d'un visiteur jusqu'à ce que
+          j'actualise la page.
+        </p>
+
+        <p>
+          Le backend fonctionnait correctement, mais le contexte React n'était pas mis à jour
+          immédiatement après la connexion. J'ai corrigé ce problème en appelant
+          <i>actualiserUtilisateur()</i> après <i>connecterUtilisateur()</i> et avant la redirection
+          vers la page d'accueil.
+        </p>
+
+        <p>
+          Cette correction m'a permis de mieux comprendre la différence entre l'état réel d'une
+          session sur le serveur et l'état conservé en mémoire par l'interface React.
+        </p>
+
+        <h3>3. Problème de programmation : une route Express qui empêchait les tests de fonctionner</h3>
+
+        <p>
+          L'une des difficultés les plus instructives de cette période est survenue pendant
+          l'implémentation du contrôleur de sessions.
+        </p>
+
+        <p>
+          Après avoir ajouté les routes d'authentification, la commande suivante <i>npm test</i>, que
+          j’utilisais fréquemment afin de m’assurer que les modifications et ajouts ne causent pas de
+          problème, ne fonctionnait plus correctement. Le problème se trouvait dans mon contrôleur
+          de sessions, plus particulièrement autour de la fonction responsable de la route <i>/me</i>.
+        </p>
+
+        <p>
+          J'avais fermé cette fonction prématurément avec une accolade. Une instruction try se
+          retrouvait alors à l'extérieur du bloc où elle devait être placée.
+        </p>
+
+        <p>
+          Ce problème empêchait JavaScript d'interpréter correctement le fichier et interrompait les
+          tests avant qu'ils puissent vérifier les fonctionnalités concernées. J'ai commencé par revoir
+          les modifications apportées au contrôleur et les messages d'erreur affichés dans le terminal.
+        </p>
+
+        <p>
+          J'ai également utilisé ChatGPT pour examiner l'organisation des fonctions et identifier les
+          parties du code susceptibles d'empêcher son exécution. Je me doutais que j’avais effectué
+          des erreurs d’inattention dans l’écriture de mon code et je souhaitais accélérer le temps
+          nécessaire à identifier les divers erreurs à l’origine du problème rencontré.
+        </p>
+
+        <p>
+          L'analyse m'a amenée à vérifier les limites des fonctions, la position des accolades et les
+          instructions try et catch. J'ai aussi repéré d'autres erreurs dans le même fichier.
+        </p>
+
+        <p>
+          J'avais notamment écrit :
+        </p>
+
+        <p>
+          <i>const (email, password) = req.body ?? {};</i>
+        </p>
+
+        <p>
+          alors que la syntaxe correcte pour extraire les propriétés d'un objet JavaScript est :
+        </p>
+
+        <p>
+          <i>const { email, password } = req.body ?? {};</i>
+        </p>
+
+        <p>
+          Une autre erreur concernait l'importation d'un service :
+        </p>
+
+        <p>
+          <i>import { createAuthService } from "../services/auth.service";</i>
+        </p>
+
+        <p>
+          Je n’avais pas remarqué en effectuant une tabulation pour remplir automatiquement le nom
+          de “auth.service.js” que l’extension “.js” devait être ajoutée manuellement. L’import correct
+          était plutôt :
+        </p>
+
+        <p>
+          <i>import { createAuthService } from "../services/auth.service.js";</i>
+        </p>
+
+        <p>
+          J'ai également corrigé un chemin de fichier lié à Prisma et une incohérence entre les noms
+          <i>userID</i> et <i>userId</i>. Ces erreurs étaient distinctes, mais elles démontrent qu'un même
+          fichier pouvait contenir plusieurs problèmes empêchant le programme de fonctionner
+          correctement.
+        </p>
+
+        <p>
+          En résumé, j'ai réorganisé le contrôleur pour replacer les accolades aux bons endroits et
+          assurer que les blocs try et catch se trouvaient bien à l'intérieur des fonctions
+          concernées. J'ai ensuite corrigé la syntaxe de déstructuration, les chemins d'importation et
+          le nom de la propriété utilisée pour identifier l'utilisateur.
+        </p>
+
+        <p>
+          Pour vérifier la correction, j'ai utilisé
+          <i>node --check src/controllers/session.controller.js</i>. Cette commande permet de vérifier
+          la syntaxe d'un fichier JavaScript avant même d'exécuter les tests. J’ai ensuite relancé
+          <i>npm test</i>. Les tests ont fonctionné adéquatement après les corrections.
+        </p>
+
+        <p>
+          Cette expérience m'a appris à distinguer plusieurs catégories de problèmes.
+        </p>
+
+        <p>
+          Une erreur de syntaxe peut empêcher le chargement complet d'un module. Dans ce cas, il
+          ne sert pas à grand-chose de chercher immédiatement une erreur dans la logique métier : il
+          faut d'abord s'assurer que le fichier est interprétable.
+        </p>
+
+        <p>
+          J'ai aussi compris l'importance des accolades en JavaScript, particulièrement lorsque les
+          fonctions contiennent plusieurs blocs asynchrones.
+        </p>
+
+        <p>
+          Avec du recul, je pense que j'aurais dû exécuter <i>node --check</i> plus tôt et tester le
+          contrôleur progressivement, plutôt que d'ajouter plusieurs modifications avant de vérifier leur
+          fonctionnement.
+        </p>
+
+        <p>
+          Transcription de la conversation ChatGPT associée : <i>Conversation ChatGPT</i>
+        </p>
+
+        <h3>4. Autres difficultés de débogage</h3>
+
+        <p><b>Un dossier nommé service plutôt que services</b></p>
+
+        <p>
+          Une autre erreur est survenue lorsque j'ai commencé à développer les tests du service
+          d'authentification. La sortie de <i>npm test</i> indiquait notamment :
+        </p>
+
+        <p>
+          <i>✖ tests/auth.service.test.js</i><br/>
+          <i>'test failed'</i>
+        </p>
+
+        <p>
+          Je remarquais que les quatre tests individuels de <i>auth.service.test.js</i> attendus
+          n'étaient même pas exécutés.
+        </p>
+
+        <p>
+          Ce détail était important : si un problème était survenu dans une vérification de mot de
+          passe, j'aurais normalement obtenu un résultat correspondant à un test individuel. Ici, le
+          fichier échouait avant même que ces tests puissent être exécutés.
+        </p>
+
+        <p>
+          J'ai donc examiné les imports présents au début du fichier :
+        </p>
+
+        <p>
+          <i>import {<br/>
+          &nbsp;&nbsp;createAuthService<br/>
+          } from "../src/services/auth.service.js";</i>
+        </p>
+
+        <p>
+          J'ai alors constaté que le dossier créé dans mon projet s'appelait service, au singulier, et
+          non services, au pluriel.
+        </p>
+
+        <p>
+          Deux solutions étaient possibles : modifier les imports ou renommer le dossier.
+        </p>
+
+        <p>
+          J'ai choisi de renommer le dossier en services, afin de conserver une organisation
+          cohérente avec le reste du projet.
+        </p>
+
+        <p>
+          Cette difficulté m'a appris qu'un échec de test ne signifie pas nécessairement que la
+          fonctionnalité testée est incorrecte. Le problème peut se situer dans l'importation du module
+          ou dans l'organisation des fichiers.
+        </p>
+
+        <p><b>La route d'inscription introuvable</b></p>
+
+        <p>
+          Après avoir commencé à développer l'inscription, j'ai essayé d'envoyer une requête à
+          Express avec curl.
+        </p>
+
+        <p>
+          Le serveur m'a répondu :
+        </p>
+
+        <p>
+          <i>Cannot POST /api/auth/register</i>
+        </p>
+
+        <p>
+          Cette réponse démontrait que le serveur recevait bien la requête, mais qu'aucune route ne
+          correspondait à l'adresse demandée. J'ai vérifié le chemin utilisé, le routeur d'authentification
+          et son intégration à Express.
+        </p>
+
+        <p>
+          J'ai finalement constaté que j'avais oublié d'ajouter cette instruction dans <i>app.js</i> :
+        </p>
+
+        <p>
+          <i>app.use("/api/auth", authRoutes);</i>
+        </p>
+
+        <p>
+          J'ai ajouté cette ligne, puis redémarré Express avec Ctrl+C suivi de <i>npm start</i>. C'est
+          seulement après le redémarrage que la modification a été prise en compte.
+        </p>
+
+        <p>
+          Ce problème m'a permis de mieux comprendre la relation entre le fichier principal de
+          l'application Express et les fichiers contenant les routes.
+        </p>
+
+        <p><b>Une page d'inscription React entièrement blanche</b></p>
+
+        <p>
+          J'ai aussi rencontré une page blanche pendant l'intégration du formulaire d'inscription.
+        </p>
+
+        <p>
+          La console du navigateur affichait notamment :
+        </p>
+
+        <p>
+          <i>Invalid hook call et can't access property "useContext", dispatcher is null.</i>
+        </p>
+
+        <p>
+          L'erreur apparaissait notamment dans un composant Link de React Router. Au début,
+          j'avais de la difficulté à déterminer si le problème provenait de mon composant React, de
+          React Router ou des dépendances installées.
+        </p>
+
+        <p>
+          Avec l'aide de ChatGPT, j'ai examiné différentes possibilités, notamment les versions de
+          React et React DOM, la présence de plusieurs installations de React et la configuration du
+          routeur.
+        </p>
+
+        <p>
+          J'ai finalement corrigé un problème lié à l'importation de Link, en passant de :
+        </p>
+
+        <p>
+          <i>import { Link } from "react-router-dom";</i>
+        </p>
+
+        <p>
+          à :
+        </p>
+
+        <p>
+          <i>import { Link } from "react-router";</i>
+        </p>
+
+        <p>
+          Après correction, ma page d'inscription a pu s'afficher et fonctionner.
+        </p>
+
+        <p>
+          Je retiens toutefois une distinction importante : même si cette modification a permis de
+          résoudre le problème dans mon environnement, cela ne prouve pas à elle seule que l'ancien
+          import était intrinsèquement incorrect. Il était important de considérer également la
+          configuration de mon projet et les dépendances utilisées.
+        </p>
+
+        <p>
+          Transcription associée : <i>Conversation ChatGPT</i>
+        </p>
+
+        <h3>5. Gestion du code source : une migration oubliée dans le suivi Git</h3>
+
+        <p>
+          Depuis le jalon 2, j'ai commencé à utiliser Git de manière plus structurée. Je n’avais jamais
+          utilisé GitHub avant ce projet. J’ai créé ma première branche dédiée nommée
+          <i>connexion-utilisateurs</i>. Cette branche m'a permis de développer l'authentification sans
+          intégrer immédiatement toutes les modifications à <i>main</i>.
+        </p>
+
+        <p>
+          J'ai également essayé de séparer mes commits selon les fonctionnalités développées :
+          inscription, connexion, protection des sessions, interface React et menu de profil.
+        </p>
+
+        <p><b>Le problème rencontré</b></p>
+
+        <p>
+          Pendant le travail sur les migrations Prisma, j'ai remarqué que certains fichiers n'avaient pas
+          encore été enregistrés dans Git, alors que j'avais déjà réalisé d'autres commits et pushs liés
+          à l'authentification.
+        </p>
+
+        <p>
+          La commande <i>git status</i> affichait notamment :
+        </p>
+
+        <p>
+          <i>modified: prisma/schema.prisma</i><br/>
+          <i>modified: src/config/session.js</i><br/><br/>
+          <i>Untracked files:</i><br/>
+          <i>prisma/migrations/20261212_ajout_table_sessions/</i>
+        </p>
+
+        <p>
+          Cette situation était problématique, car la nouvelle migration de la table des sessions faisait
+          partie des modifications nécessaires au fonctionnement du système d'authentification.
+        </p>
+
+        <p>
+          Si j'avais terminé la branche sans enregistrer ces fichiers, le dépôt distant n'aurait pas
+          contenu toutes les modifications locales nécessaires.
+        </p>
+
+        <p>
+          J'ai examiné les fichiers signalés par <i>git status</i>. Les modifications concernaient trois
+          éléments liés à une même opération :
+        </p>
+
+        <ul>
+          <li>Le modèle session dans le schéma Prisma.</li>
+          <li>La configuration de connect-pg-simple.</li>
+          <li>Le nouveau fichier SQL de migration.</li>
+        </ul>
+
+        <p>
+          J'ai compris qu'il était préférable de réunir ces modifications dans un commit spécifique,
+          plutôt que de les mélanger avec celles de l'interface React. J'ai donc vérifié les différences
+          avec <i>git diff -- prisma/schema.prisma src/config/session.js</i>. J'ai
+          également consulté le contenu du fichier de migration.
+        </p>
+
+        <p>
+          J'ai ajouté les fichiers concernés, soit <i>prisma/schema.prisma</i>, <i>src/config/session.js</i>
+          et <i>prisma/migrations/20261212_ajout_table_sessions/</i>. J’ai ensuite créé un commit dédié
+          que j’ai envoyé sur la branche <i>main</i> au lieu de les intégrer à
+          <i>connexion-utilisateurs</i>.
+        </p>
+
+        <p>
+          Je me suis ainsi assurée de conserver un historique plus compréhensible, en regroupant les
+          modifications qui appartenaient à une même responsabilité technique.
+        </p>
+
+        <p>
+          Auparavant, j'utilisais surtout Git pour enregistrer et envoyer mes changements. En utilisant
+          une nouvelle fonctionnalité de GitHub, j’ai eu l’opportunité de mieux comprendre la
+          différence entre les fichiers modifiés, les fichiers non suivis et les fichiers ajoutés à l'index de
+          Git.
+        </p>
+
+        <p>
+          J'ai également compris l'importance de consulter régulièrement <i>git status</i>,
+          particulièrement avant un commit ou une Pull Request.
+        </p>
+
+        <p>
+          Pour un projet utilisant Prisma Migrate, cette vérification est particulièrement importante : les
+          fichiers de migration doivent faire partie du dépôt afin que les modifications de la base de
+          données puissent être suivies et reproduites dans les différents environnements.
+        </p>
+
+        <h3>6. Utilisation des branches, commits et Pull Requests</h3>
+
+        <p>
+          Le développement du système d'authentification m'a donné l'occasion de travailler
+          davantage avec GitHub. J'ai notamment utilisé la branche
+          <i>feature/connexion-utilisateurs</i> pour regrouper les modifications nécessaires à cette
+          fonctionnalité.
+        </p>
+
+        <p>
+          J'ai progressivement créé des commits dédiés à différentes étapes du développement, plutôt
+          que d'enregistrer toutes les modifications dans un seul commit final. Cette manière de
+          travailler m'a permis de retrouver plus facilement les changements apportés et de
+          comprendre leur ordre de réalisation.
+        </p>
+
+        <p>
+          La branche comprend notamment les fonctionnalités suivantes :
+        </p>
+
+        <ul>
+          <li>L'inscription et la connexion des utilisateurs.</li>
+          <li>La gestion des sessions avec PostgreSQL.</li>
+          <li>Les protections contre les tentatives répétées de connexion et les requêtes CSRF.</li>
+          <li>Les formulaires React.</li>
+          <li>Le contexte d'authentification et la déconnexion.</li>
+          <li>Le menu de profil utilisateur.</li>
+        </ul>
+
+        <p>
+          Le travail sur cette branche est destiné à être intégré à <i>main</i> au moyen d'une Pull Request
+          documentée, après vérification des tests automatisés et des modifications proposées.
+        </p>
+
+        <p>
+          Pull Request :
+          <a href="https://github.com/AliciaGagne/LoreWeaver/pull/13">https://github.com/AliciaGagne/LoreWeaver/pull/13</a>
+        </p>
+
+        <p>
+          Cette expérience constitue ma première utilisation approfondie des branches et des Pull
+          Requests. Elle m'a permis de voir Git comme un outil pour organiser le développement, et
+          non seulement comme un moyen de conserver des copies du code. Je pourrais
+          particulièrement voir l’avantage de cette méthode dans une situation de travail d’équipe afin
+          de séparer les modifications de personnes travaillant sur diverses fonctionnalités.
+        </p>
+
+        <p><b>Un problème antérieur rencontré et ce que j’en ai appris</b></p>
+
+        <p>
+          Je tenais également à mentionner une difficulté importante que j’avais rencontré dans la
+          gestion de mon code source lors du jalon 2. À un moment de mon développement, j'ai
+          commis l'erreur de modifier certains dossiers à la fois dans VS Code, sur mon
+          environnement local, et directement sur GitHub. Cette façon de travailler a entraîné une
+          désynchronisation entre les deux versions de mon dépôt. Les modifications présentes
+          localement ne correspondaient donc plus entièrement à celles de la version distante.
+        </p>
+
+        <p>
+          Pour corriger la situation, j'ai dû approfondir mes connaissances de Git et découvrir
+          différentes fonctionnalités permettant de récupérer et d'intégrer les modifications effectuées
+          à distance. J'ai notamment utilisé la commande <i>git pull origin main</i> afin de
+          récupérer les changements présents sur la branche principale distante et de les intégrer à
+          mon dépôt local. Cette manipulation m'a permis de reprendre mon travail en tenant compte
+          des modifications qui avaient été effectuées sur GitHub. Néanmoins, des modifications que
+          j’avais effectuées après avoir rencontré des erreurs dans la pipeline CI ont été perdues, car
+          certains fichiers avaient été modifiés sur les deux environnements de travail.
+        </p>
+
+        <p>
+          Cette expérience m'a fait réaliser l'importance de maintenir un historique de développement
+          cohérent et de bien comprendre le fonctionnement de Git avant de travailler simultanément
+          dans plusieurs environnements. J'ai également revu ma méthode de travail à la suite de cet
+          incident : je privilégie maintenant VS Code pour toutes les modifications liées au code
+          source et j'utilise GitHub principalement pour la documentation et le suivi du projet. Je
+          prends également davantage le temps de vérifier l'état de mon dépôt et de synchroniser mes
+          modifications avant de changer d'environnement.
+        </p>
+
+        <p>
+          Avec du recul, cette erreur m'a permis de mieux comprendre l'utilité des outils de gestion de
+          versions. J'ai appris qu'une mauvaise gestion des modifications peut rapidement compliquer
+          le développement d'un projet, même lorsque les changements effectués individuellement
+          sont relativement simples. Cette expérience m'a donc amené à adopter une méthode de
+          travail plus rigoureuse et à accorder davantage d'attention à la gestion de mon code source.
+          Cette méthode de travail m’a suivi dans le jalon 3 et m’a aidé dans mon organisation et ma
+          méthodologie de travail.
+        </p>
+
+        <h3>7. Nouvelles décisions d'architecture et ADR</h3>
+
+        <p>
+          Depuis le jalon 2, j'ai pris plusieurs décisions importantes concernant l'architecture de Lore
+          Weaver.
+        </p>
+
+        <p>
+          J'ai poursuivi la rédaction de mes Architecture Decision Records (ADR) afin de conserver
+          une trace des options évaluées et des raisons qui ont motivé mes choix.
+        </p>
+
+        <p>
+          Les principales décisions concernent :
+        </p>
+
+        <p>
+          <b>Prisma ORM.</b> J'ai choisi Prisma pour représenter les modèles de ma base PostgreSQL,
+          simplifier certaines interactions avec les données et gérer les migrations. J'ai notamment
+          comparé Prisma à Sequelize et à l'utilisation directe de SQL avec pg.
+        </p>
+
+        <p>
+          <b>React.</b> J'ai retenu React pour développer une interface plus dynamique et réutilisable.
+          J'ai comparé cette approche à une interface HTML/CSS/JavaScript traditionnelle et à une
+          autre solution de framework frontend.
+        </p>
+
+        <p>
+          <b>Render et Neon.</b> J'ai choisi Render pour héberger l'application et Neon pour PostgreSQL.
+          Ces outils répondaient à mon objectif de développer un projet individuel en utilisant des
+          solutions gratuites. J'ai aussi examiné d'autres possibilités d'hébergement, notamment
+          Azure et une approche avec Docker, mais leur complexité ou leurs coûts potentiels n'étaient
+          pas justifiés pour ce projet à ce stade.
+        </p>
+
+        <p>
+          <b>Authentification et hachage des mots de passe.</b> J'ai retenu une authentification
+          développée dans Express avec Argon2id, plutôt que de déléguer entièrement la gestion des
+          comptes à une solution externe.
+        </p>
+
+        <p>
+          Ces ADR sont disponibles dans le dossier <i>docs/adr</i> de mon dépôt.
+        </p>
+
+        <p>
+          Liens vers les ADR : [Ajouter ici les liens GitHub correspondant aux ADR rédigés depuis le
+          jalon 2.]
+        </p>
+
+        <h3>8. Prisma Migrate et évolution de la base de données</h3>
+
+        <p>
+          J'ai également poursuivi le travail commencé dans mon entrée précédente concernant
+          Prisma Migrate.
+        </p>
+
+        <p>
+          Puisque mes tables PostgreSQL existaient déjà avant l'installation de Prisma, j'avais créé
+          une migration initiale <i>0_init</i> afin d'établir une référence à partir de la structure existante.
+        </p>
+
+        <p>
+          Pendant le développement de l'authentification, la bibliothèque connect-pg-simple a
+          créé une nouvelle table session pour enregistrer les sessions Express.
+        </p>
+
+        <p>
+          Je souhaitais que cette table soit gérée dans mon historique Prisma plutôt que de dépendre
+          uniquement de sa création automatique à l'exécution.
+        </p>
+
+        <p>
+          J'ai donc ajouté une nouvelle migration nommée :
+        </p>
+
+        <p>
+          <i>20261212_ajout_table_sessions</i>
+        </p>
+
+        <p>
+          Cette migration décrit les colonnes <i>sid</i>, <i>sess</i> et <i>expire</i>, ainsi que la clé primaire
+          et l'index utilisé pour les dates d'expiration.
+        </p>
+
+        <p>
+          Comme la table existait déjà dans ma base de développement, je devais aussi tenir compte
+          de son état réel afin d'éviter de demander à Prisma de la recréer.
+        </p>
+
+        <p>
+          J'ai utilisé les commandes Prisma appropriées pour enregistrer la migration et vérifier son
+          statut. J'ai également consulté les index présents dans PostgreSQL afin de confirmer que la
+          structure réelle correspondait à celle attendue.
+        </p>
+
+        <p>
+          Cette démarche m'a permis de mieux comprendre la différence entre créer une table dans
+          une base de données et conserver une représentation versionnée de cette modification.
+        </p>
+
+        <p>
+          Elle m'a également rappelé qu'il fallait gérer les migrations de développement et de
+          production avec prudence, particulièrement lorsque les bases contiennent déjà des
+          données.
+        </p>
+
+        <h3>9. Tests automatisés et intégration continue</h3>
+
+        <p>
+          J'ai continué à utiliser node:test pour vérifier les fonctionnalités du backend.
+        </p>
+
+        <p>
+          Les nouveaux tests concernent notamment :
+        </p>
+
+        <ul>
+          <li>La validation des informations d'inscription.</li>
+          <li>La vérification des identifiants.</li>
+          <li>Les comportements des contrôleurs de session.</li>
+          <li>La vérification des origines autorisées.</li>
+          <li>La génération et la validation des jetons CSRF.</li>
+        </ul>
+
+        <p>
+          J'ai aussi conservé des tests manuels effectués au fur et à mesure, notamment avec curl,
+          pour vérifier le comportement réel de l'application.
+        </p>
+
+        <p>
+          Cette combinaison m'a été utile, car les tests automatisés avec des objets simulés ne
+          vérifient pas nécessairement tous les éléments de l'environnement réel, comme la
+          conservation du cookie de session dans le navigateur ou la communication avec Neon. J'ai
+          donc vérifié l'authentification à différents niveaux : service, contrôleur, API et interface React.
+        </p>
+
+        <p>
+          Le pipeline GitHub Actions permet également d'exécuter les vérifications automatisées du
+          projet. Les tests nécessitant une véritable connexion PostgreSQL sont distingués de ceux
+          qui peuvent fonctionner sans identifiants de base de données.
+        </p>
+
+        <p>
+          Cela permet de continuer à vérifier le code sans donner systématiquement accès à une
+          base distante au pipeline CI. J'ai aussi pris l'habitude d'exécuter <i>npm test</i> et la compilation
+          React avec <i>npm run build</i> avant de préparer mes commits importants.
+        </p>
+
+        <h3>10. Mon utilisation de l'intelligence artificielle : une évolution de ma méthode</h3>
+
+        <p>
+          L'intelligence artificielle a occupé une place importante dans mon développement de Lore
+          Weaver, particulièrement depuis que j'ai commencé à intégrer des technologies que je
+          connaissais peu.
+        </p>
+
+        <p>
+          Au début du projet, mon utilisation de ChatGPT était surtout orientée vers la recherche de
+          solutions. Il me permettait de résumer des options avec lesquelles je n’étais pas familière ou
+          d'obtenir des exemples de solutions lorsque je devenais bloquée. Avec le temps, ma
+          manière d'utiliser l'outil a changé.
+        </p>
+
+        <p><b>Passer de la génération de code à l'analyse d'un problème</b></p>
+
+        <p>
+          J'ai progressivement commencé à fournir davantage de contexte dans mes demandes : les
+          fichiers concernés, les messages d'erreur complets, les commandes exécutées et les
+          résultats obtenus.
+        </p>
+
+        <p>
+          Cette approche s'est révélée beaucoup plus utile que de poser une question générale
+          comme « Pourquoi mon code ne fonctionne-t-il pas ? ».
+        </p>
+
+        <p>
+          Lorsque mes tests d'authentification échouaient, par exemple, le fait d'examiner les imports
+          et de constater que les tests individuels ne démarraient même pas m'a permis de chercher
+          un problème dans le chargement du module plutôt que dans la logique du mot de passe.
+        </p>
+
+        <p>
+          ChatGPT me proposait différentes hypothèses, mais je devais vérifier laquelle correspondait
+          réellement à mon projet.
+        </p>
+
+        <p>
+          J'ai aussi commencé à travailler en étapes plus petites. Plutôt que d'intégrer l'inscription, la
+          connexion, les sessions et les formulaires React en même temps, j'ai progressivement testé
+          chaque élément avant de passer au suivant.
+        </p>
+
+        <p><b>Les limites des réponses proposées</b></p>
+
+        <p>
+          L'une des difficultés avec ChatGPT est que ses réponses peuvent sembler très
+          convaincantes même lorsqu'elles reposent sur une hypothèse incorrecte ou incomplète.
+          L'erreur de la page blanche React en est un exemple.
+        </p>
+
+        <p>
+          Plusieurs causes possibles ont été proposées : versions incompatibles, copies multiples de
+          React, problème de configuration Vite ou mauvaise utilisation de React Router. Ces
+          hypothèses pouvaient être pertinentes, mais elles ne constituaient pas toutes un diagnostic
+          confirmé.
+        </p>
+
+        <p>
+          J'ai dû effectuer mes propres vérifications et adapter les propositions au fonctionnement réel
+          de mon projet. Cette expérience m'a appris à distinguer une explication plausible d'une
+          cause démontrée. ChatGPT a justement identifié correctement le fait que j’aie deux points
+          d’entrée différents pour React Router, mais sa solution de remplacer le “react-router”
+          par “react-router-dom” dans l’importation de main.jsx n’a pas fonctionné.
+        </p>
+
+        <p>
+          Néanmoins, j’ai remarqué qu’il mentionnait plus loin que React Router 7 permet l’importation
+          de react-router et react-router-dom. J’ai donc tenté de modifier Inscription.jsx à la
+          place en changeant le “react-router-dom” en “react-router” et lorsque j’ai
+          rechargé le serveur, j’ai réalisé que la modification avait fonctionné.
+        </p>
+
+        <p>
+          J'ai également constaté que le code proposé par l'IA ne correspond pas toujours exactement
+          à l'organisation de mes fichiers. Une différence telle qu’une variable nommée différemment
+          peut suffire à faire échouer une fonctionnalité. Il ne suffit donc pas de copier une solution : il
+          faut comprendre les chemins, les conventions et les dépendances auxquels elle fait
+          référence.
+        </p>
+
+        <p><b>Un usage inattendu : organiser le raisonnement et les vérifications</b></p>
+
+        <p>
+          Au fil du projet, j'ai découvert que ChatGPT était particulièrement utile pour organiser une
+          démarche de débogage. Par exemple, lorsque je rencontrais un problème, je pouvais lui
+          demander non seulement une correction, mais aussi une manière de vérifier cette
+          correction.
+        </p>
+
+        <p>
+          J'ai ainsi utilisé des commandes comme <i>node --check</i>, <i>npm test</i>, <i>git status</i> et des
+          requêtes curl pour produire des observations concrètes. Cette manière de travailler me
+          semble plus intéressante que de demander uniquement un fichier de remplacement.
+        </p>
+
+        <p>
+          L'IA peut m'aider à formuler des hypothèses, mais ce sont les résultats de mon terminal, de
+          mon navigateur et de ma base de données qui permettaient de les confirmer.
+        </p>
+
+        <p>
+          J'ai aussi utilisé ChatGPT pour comprendre des concepts que je découvrais pendant le
+          projet, comme le fonctionnement d'un ORM, la différence entre les connexions PostgreSQL
+          mutualisées et directes, les migrations, les sessions Express et la protection CSRF.
+        </p>
+
+        <p>
+          Dans ces situations, l'IA était davantage un outil d'apprentissage qu'un simple générateur de
+          code.
+        </p>
+
+        <p><b>Les transcriptions comme traces du travail réel</b></p>
+
+        <p>
+          Deux conversations illustrent particulièrement cette évolution.
+        </p>
+
+        <p><b>Transcription 1 - Débogage des contrôleurs et de l'authentification</b></p>
+
+        <p>
+          <i>Consulter la conversation ChatGPT</i>
+        </p>
+
+        <p>
+          Cette conversation accompagne les difficultés rencontrées pendant le développement de
+          l'authentification, notamment les problèmes de syntaxe, les imports et l'organisation des
+          fonctions.
+        </p>
+
+        <p>
+          Elle montre l'importance de transmettre du code et des messages d'erreur concrets plutôt
+          que de décrire uniquement le symptôme.
+        </p>
+
+        <p><b>Transcription 2 - Page blanche du formulaire d'inscription React</b></p>
+
+        <p>
+          <i>Consulter la conversation ChatGPT</i>
+        </p>
+
+        <p>
+          Cette conversation montre une autre difficulté : plusieurs explications possibles peuvent être
+          proposées pour un même message d'erreur.
+        </p>
+
+        <p>
+          Elle illustre la nécessité de tester les hypothèses et de ne pas considérer automatiquement
+          la première réponse comme la cause réelle du problème.
+        </p>
+
+        <p>
+          Ces transcriptions sont importantes, car elles permettent de voir les hésitations, les essais et
+          les ajustements qui ne seraient pas nécessairement visibles dans un résumé écrit après
+          coup.
+        </p>
+
+        <p><b>Ce que je retiens de cette utilisation</b></p>
+
+        <p>
+          Je considère maintenant ChatGPT comme un outil qui peut accélérer mon apprentissage,
+          mais dont les réponses doivent être examinées avec attention. Plus je comprends les
+          mécanismes utilisés par mon application, plus je suis capable de reconnaître une
+          proposition qui ne correspond pas à mon contexte.
+        </p>
+
+        <p>
+          Je pense aussi que l'utilisation de l'IA m'a obligée à développer une compétence
+          importante : apprendre à expliquer précisément un problème, à fournir des informations
+          pertinentes et à vérifier une solution plutôt que de simplement l'accepter.
+        </p>
+
+        <p>
+          Si je recommençais le projet, je conserverais l'utilisation de l'IA, mais j'adopterais dès le
+          départ une démarche plus systématique : comprendre une proposition, effectuer une petite
+          modification, vérifier son comportement, puis seulement passer à l'étape suivante.
+        </p>
+
+        <h3>11. Qu'est-ce qui a bien fonctionné depuis le jalon 2 ?</h3>
+
+        <p>
+          Plusieurs éléments ont particulièrement bien fonctionné.
+        </p>
+
+        <p>
+          D'abord, la séparation entre React et Express m'a permis de développer et de tester les
+          fonctionnalités indépendamment. J'ai pu vérifier l'inscription et la connexion avec curl
+          avant de créer les formulaires, ce qui facilitait l'identification des erreurs.
+        </p>
+
+        <p>
+          Ensuite, Prisma m'a permis de centraliser les interactions avec PostgreSQL, tandis que les
+          migrations ont apporté une méthode plus structurée pour suivre les changements apportés à
+          la base.
+        </p>
+
+        <p>
+          Le système de sessions a également bien fonctionné une fois les contrôleurs et leur
+          configuration corrigés. J'ai pu confirmer qu'une connexion persistait après l'actualisation du
+          navigateur et qu'une déconnexion invalidait la session.
+        </p>
+
+        <p>
+          J'ai aussi apprécié la possibilité de conserver des tests automatisés indépendants d'une
+          véritable connexion à Neon.
+        </p>
+
+        <p>
+          Enfin, l'utilisation d'une branche Git dédiée m'a permis d'organiser plus clairement le
+          développement d'une fonctionnalité importante, avec plusieurs commits correspondant à des
+          étapes précises.
+        </p>
+
+        <h3>12. Ce que je ferais différemment</h3>
+
+        <p>
+          Avec du recul, je modifierais plusieurs aspects de ma démarche.
+        </p>
+
+        <p>
+          Je vérifierais plus souvent les petites modifications. Plusieurs erreurs provenaient de
+          détails simples : un nom de dossier, une accolade, un import ou une route oubliée. Des
+          vérifications plus fréquentes auraient probablement permis de les repérer plus tôt.
+        </p>
+
+        <p>
+          Je préparerais plus tôt la structure du projet. Lorsque j'ai commencé à séparer les
+          services, les contrôleurs, les routes et les composants React, j'ai parfois créé des
+          incohérences dans les noms et les chemins des fichiers. Une convention de nommage
+          définie dès le départ m'aurait facilité le travail.
+        </p>
+
+        <p>
+          Je planifierais les migrations avant d'ajouter de nouvelles tables. Comme ma base
+          existait déjà avant Prisma, j'ai dû apprendre à gérer le baselining et les migrations sur une
+          base non vide. Une stratégie établie plus tôt aurait réduit cette complexité.
+        </p>
+
+        <p>
+          Je documenterais les difficultés au moment où elles surviennent. Il est parfois difficile
+          de reconstruire précisément les étapes d'un problème plusieurs jours après sa résolution. Je
+          souhaite donc conserver plus systématiquement les messages d'erreur, les commandes, les
+          captures d'écran et les résultats obtenus.
+        </p>
+
+        <p>
+          Enfin, je serais plus attentive à la validation des suggestions de l'IA. Je continuerais à
+          utiliser ChatGPT, mais je chercherais plus rapidement à confirmer les hypothèses avec des
+          tests concrets.
+        </p>
+
+        <p><b>Conclusion</b></p>
+
+        <p>
+          Cette dernière période de développement a été particulièrement importante pour Lore
+          Weaver.
+        </p>
+
+        <p>
+          J'ai réussi à transformer une application qui possédait surtout une architecture technique en
+          une application permettant maintenant à un utilisateur de créer un compte, de se connecter,
+          de conserver une session et de se déconnecter depuis une interface React.
+        </p>
+
+        <p>
+          J'ai également amélioré la sécurité des requêtes, ajouté des tests automatisés, poursuivi
+          l'utilisation de Prisma Migrate et commencé à travailler avec GitHub de manière plus
+          structurée.
+        </p>
+
+        <p>
+          Les difficultés rencontrées m'ont appris que le développement ne consiste pas uniquement à
+          ajouter des fonctionnalités. Il faut également comprendre les outils, diagnostiquer les
+          problèmes, vérifier les hypothèses et conserver une trace des décisions prises.
+        </p>
+
+        <p>
+          Je retiens surtout que ma manière de travailler a évolué. Je suis maintenant plus attentive
+          aux messages d'erreur, à la cohérence de l'organisation du projet, à la validation des
+          propositions de l'IA et à l'importance de commits clairement délimités.
+        </p>
+
+        <p>
+          Pour la suite, je souhaite développer les fonctionnalités centrales de Lore Weaver, en
+          commençant par la création et la gestion des univers fictifs associés aux utilisateurs.
+        </p>
+
+        <p>
+          Mon objectif est de continuer à appliquer les méthodes apprises pendant ce projet :
+          développement progressif, tests, documentation et gestion structurée du code source.
+        </p>
+
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Lore Weaver - Blogue de développement</p>
+  </footer>
+
+</body>
+</html>

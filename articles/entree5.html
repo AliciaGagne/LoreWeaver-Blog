@@ -43,8 +43,6 @@
           </time>
         </p>
 
-        <p><b>Introduction</b></p>
-
         <p>
           Depuis ma dernière entrée de blogue, j'ai poursuivi le développement de Lore Weaver en
           me concentrant principalement sur l'authentification des utilisateurs. Après avoir intégré
@@ -80,11 +78,7 @@
 
         <p>
           J'ai commencé par développer l'inscription des utilisateurs, qui constituait une étape
-          essentielle pour Lore Weaver.
-        </p>
-
-        <p>
-          Mon backend utilise Express pour recevoir les requêtes HTTP et Prisma pour communiquer
+          essentielle pour Lore Weaver. Mon backend utilise Express pour recevoir les requêtes HTTP et Prisma pour communiquer
           avec ma base PostgreSQL hébergée sur Neon. L'inscription permet maintenant à un
           utilisateur de fournir un pseudonyme, une adresse courriel et un mot de passe.
         </p>
@@ -97,12 +91,8 @@
 
         <p>
           Lorsqu'un utilisateur s'inscrit, le serveur valide les informations reçues, hache son mot de
-          passe, puis enregistre les données dans la table utilisateur.
-        </p>
-
-        <p>
-          J'ai également conservé les contraintes d'unicité sur les pseudonymes et les adresses
-          courriel afin d'éviter la création de comptes en double.
+          passe, puis enregistre les données dans la table utilisateur. J'ai également conservé les contraintes d'unicité 
+          sur les pseudonymes et les adresses courriel afin d'éviter la création de comptes en double.
         </p>
 
         <p>
@@ -115,13 +105,9 @@
         <p><b>Connexion et gestion des sessions</b></p>
 
         <p>
-          Après l'inscription, j'ai développé la connexion des utilisateurs.
-        </p>
-
-        <p>
-          Lorsqu'une personne soumet son adresse courriel et son mot de passe, le serveur
-          recherche le compte correspondant dans PostgreSQL et vérifie le mot de passe à l'aide
-          d'Argon2.
+          Après l'inscription, j'ai développé la connexion des utilisateurs. Lorsqu'une personne soumet son adresse 
+          courriel et son mot de passe, le serveur recherche le compte correspondant dans PostgreSQL et vérifie le mot 
+          de passe à l'aide d'Argon2.
         </p>
 
         <p>
@@ -135,12 +121,12 @@
           J'ai développé trois routes importantes :
         </p>
 
-        <ul>
-          <li><i>POST /api/auth/login</i> pour connecter un utilisateur ;</li>
-          <li><i>GET /api/auth/me</i> pour vérifier si une session authentifiée existe ;</li>
-          <li><i>POST /api/auth/logout</i> pour déconnecter l'utilisateur.</li>
-        </ul>
-
+        <p>
+        - <i>POST /api/auth/login</i> pour connecter un utilisateur ;</i> <br/>
+        - <i>GET /api/auth/me</i> pour vérifier si une session authentifiée existe ;</i> <br/>
+        - <i>POST /api/auth/logout</i> pour déconnecter l'utilisateur.</i> <br/>
+        </p>
+        
         <p>
           J'ai utilisé la régénération des sessions lors de la connexion afin de réduire le risque de
           fixation de session, une vulnérabilité qui permettrait à une personne d’utiliser l’identifiant de
@@ -149,25 +135,17 @@
 
         <p>
           J'ai ensuite testé le parcours complet avec curl : connexion, récupération de l'utilisateur
-          connecté, déconnexion, puis nouvelle tentative d'accès à <i>/api/auth/me</i>.
-        </p>
-
-        <p>
-          J’ai obtenu une réponse HTTP 401 Unauthorized après la déconnexion, ce qui m'a
-          permis de confirmer que l'ancienne session ne permettait plus d'accéder aux informations de
-          l'utilisateur.
+          connecté, déconnexion, puis nouvelle tentative d'accès à <i>/api/auth/me</i>. J’ai obtenu une réponse HTTP
+          401 Unauthorized après la déconnexion, ce qui m'a permis de confirmer que l'ancienne session ne permettait
+          plus d'accéder aux informations de l'utilisateur.
         </p>
 
         <p><b>Sécurisation des requêtes</b></p>
 
         <p>
-          J'ai ajouté deux protections supplémentaires.
-        </p>
-
-        <p>
-          La première est une limitation des tentatives de connexion avec express-rate-limit.
-          Elle limite les requêtes reçues par l'endpoint de connexion à dix tentatives par adresse IP
-          sur une période de quinze minutes.
+          J'ai ajouté deux protections supplémentaires. La première est une limitation des tentatives de connexion 
+          avec express-rate-limit. Elle limite les requêtes reçues par l'endpoint de connexion à dix tentatives 
+          par adresse IP sur une période de quinze minutes.
         </p>
 
         <p>
@@ -206,13 +184,9 @@
 
         <p>
           Une fois le backend fonctionnel, j'ai développé les formulaires d'inscription et de connexion
-          dans mon frontend React.
-        </p>
-
-        <p>
-          J'ai créé un service JavaScript centralisant les requêtes vers les routes d'authentification. Ce
-          service s'occupe notamment de récupérer les jetons CSRF, de transmettre les données des
-          formulaires et d'interpréter les réponses HTTP.
+          dans mon frontend React. J'ai créé un service JavaScript centralisant les requêtes vers les routes 
+          d'authentification. Ce service s'occupe notamment de récupérer les jetons CSRF, de transmettre les 
+          données des formulaires et d'interpréter les réponses HTTP.
         </p>
 
         <p>
@@ -223,23 +197,15 @@
         <p>
           Le formulaire d'inscription permet maintenant de créer un utilisateur directement depuis le
           navigateur. J'ai vérifié qu'un compte créé avec ce formulaire apparaissait bien dans ma base
-          Neon de développement.
-        </p>
-
-        <p>
-          Le formulaire de connexion permet quant à lui de créer une session authentifiée. J'ai vérifié
-          que celle-ci demeurait active après l'actualisation de la page.
+          Neon de développement. Le formulaire de connexion permet quant à lui de créer une session authentifiée. 
+          J'ai vérifié que celle-ci demeurait active après l'actualisation de la page.
         </p>
 
         <p><b>Gestion de l'utilisateur connecté avec React Context</b></p>
 
         <p>
           Pour permettre à plusieurs composants React de connaître l'état de connexion, j'ai utilisé
-          AuthContext.
-        </p>
-
-        <p>
-          Ce contexte conserve les informations publiques de l'utilisateur connecté et permet aux
+          AuthContext. Ce contexte conserve les informations publiques de l'utilisateur connecté et permet aux
           composants de savoir si une session est active. J'ai ainsi pu adapter la navigation de Lore
           Weaver selon l'état de l'utilisateur.
         </p>
@@ -285,9 +251,6 @@
         <p>
           J'avais fermé cette fonction prématurément avec une accolade. Une instruction try se
           retrouvait alors à l'extérieur du bloc où elle devait être placée.
-        </p>
-
-        <p>
           Ce problème empêchait JavaScript d'interpréter correctement le fichier et interrompait les
           tests avant qu'ils puissent vérifier les fonctionnalités concernées. J'ai commencé par revoir
           les modifications apportées au contrôleur et les messages d'erreur affichés dans le terminal.
@@ -362,15 +325,9 @@
 
         <p>
           Cette expérience m'a appris à distinguer plusieurs catégories de problèmes.
-        </p>
-
-        <p>
           Une erreur de syntaxe peut empêcher le chargement complet d'un module. Dans ce cas, il
           ne sert pas à grand-chose de chercher immédiatement une erreur dans la logique métier : il
           faut d'abord s'assurer que le fichier est interprétable.
-        </p>
-
-        <p>
           J'ai aussi compris l'importance des accolades en JavaScript, particulièrement lorsque les
           fonctions contiennent plusieurs blocs asynchrones.
         </p>
@@ -402,9 +359,6 @@
         <p>
           Je remarquais que les quatre tests individuels de <i>auth.service.test.js</i> attendus
           n'étaient même pas exécutés.
-        </p>
-
-        <p>
           Ce détail était important : si un problème était survenu dans une vérification de mot de
           passe, j'aurais normalement obtenu un résultat correspondant à un test individuel. Ici, le
           fichier échouait avant même que ces tests puissent être exécutés.
@@ -423,13 +377,7 @@
         <p>
           J'ai alors constaté que le dossier créé dans mon projet s'appelait service, au singulier, et
           non services, au pluriel.
-        </p>
-
-        <p>
           Deux solutions étaient possibles : modifier les imports ou renommer le dossier.
-        </p>
-
-        <p>
           J'ai choisi de renommer le dossier en services, afin de conserver une organisation
           cohérente avec le reste du projet.
         </p>
@@ -445,9 +393,6 @@
         <p>
           Après avoir commencé à développer l'inscription, j'ai essayé d'envoyer une requête à
           Express avec curl.
-        </p>
-
-        <p>
           Le serveur m'a répondu :
         </p>
 
@@ -459,9 +404,6 @@
           Cette réponse démontrait que le serveur recevait bien la requête, mais qu'aucune route ne
           correspondait à l'adresse demandée. J'ai vérifié le chemin utilisé, le routeur d'authentification
           et son intégration à Express.
-        </p>
-
-        <p>
           J'ai finalement constaté que j'avais oublié d'ajouter cette instruction dans <i>app.js</i> :
         </p>
 
@@ -483,9 +425,6 @@
 
         <p>
           J'ai aussi rencontré une page blanche pendant l'intégration du formulaire d'inscription.
-        </p>
-
-        <p>
           La console du navigateur affichait notamment :
         </p>
 
@@ -503,9 +442,6 @@
           Avec l'aide de ChatGPT, j'ai examiné différentes possibilités, notamment les versions de
           React et React DOM, la présence de plusieurs installations de React et la configuration du
           routeur.
-        </p>
-
-        <p>
           J'ai finalement corrigé un problème lié à l'importation de Link, en passant de :
         </p>
 
@@ -523,9 +459,6 @@
 
         <p>
           Après correction, ma page d'inscription a pu s'afficher et fonctionner.
-        </p>
-
-        <p>
           Je retiens toutefois une distinction importante : même si cette modification a permis de
           résoudre le problème dans mon environnement, cela ne prouve pas à elle seule que l'ancien
           import était intrinsèquement incorrect. Il était important de considérer également la
@@ -556,25 +489,19 @@
           Pendant le travail sur les migrations Prisma, j'ai remarqué que certains fichiers n'avaient pas
           encore été enregistrés dans Git, alors que j'avais déjà réalisé d'autres commits et pushs liés
           à l'authentification.
-        </p>
-
-        <p>
           La commande <i>git status</i> affichait notamment :
         </p>
 
         <p>
           <i>modified: prisma/schema.prisma</i><br/>
-          <i>modified: src/config/session.js</i><br/><br/>
+          <i>modified: src/config/session.js</i><br/>
           <i>Untracked files:</i><br/>
-          <i>prisma/migrations/20261212_ajout_table_sessions/</i>
+          <i>prisma/migrations/20261212_ajout_table_sessions/</i><br/>
         </p>
 
         <p>
           Cette situation était problématique, car la nouvelle migration de la table des sessions faisait
           partie des modifications nécessaires au fonctionnement du système d'authentification.
-        </p>
-
-        <p>
           Si j'avais terminé la branche sans enregistrer ces fichiers, le dépôt distant n'aurait pas
           contenu toutes les modifications locales nécessaires.
         </p>
@@ -583,12 +510,11 @@
           J'ai examiné les fichiers signalés par <i>git status</i>. Les modifications concernaient trois
           éléments liés à une même opération :
         </p>
-
-        <ul>
-          <li>Le modèle session dans le schéma Prisma.</li>
-          <li>La configuration de connect-pg-simple.</li>
-          <li>Le nouveau fichier SQL de migration.</li>
-        </ul>
+        <p>
+            - <i>Le modèle session dans le schéma Prisma.</i>
+            - <i>La configuration de connect-pg-simple.</i>
+            - <i>Le nouveau fichier SQL de migration.</i>
+        </p>
 
         <p>
           J'ai compris qu'il était préférable de réunir ces modifications dans un commit spécifique,
@@ -602,9 +528,6 @@
           et <i>prisma/migrations/20261212_ajout_table_sessions/</i>. J’ai ensuite créé un commit dédié
           que j’ai envoyé sur la branche <i>main</i> au lieu de les intégrer à
           <i>connexion-utilisateurs</i>.
-        </p>
-
-        <p>
           Je me suis ainsi assurée de conserver un historique plus compréhensible, en regroupant les
           modifications qui appartenaient à une même responsabilité technique.
         </p>
@@ -619,9 +542,6 @@
         <p>
           J'ai également compris l'importance de consulter régulièrement <i>git status</i>,
           particulièrement avant un commit ou une Pull Request.
-        </p>
-
-        <p>
           Pour un projet utilisant Prisma Migrate, cette vérification est particulièrement importante : les
           fichiers de migration doivent faire partie du dépôt afin que les modifications de la base de
           données puissent être suivies et reproduites dans les différents environnements.
@@ -647,14 +567,14 @@
           La branche comprend notamment les fonctionnalités suivantes :
         </p>
 
-        <ul>
-          <li>L'inscription et la connexion des utilisateurs.</li>
-          <li>La gestion des sessions avec PostgreSQL.</li>
-          <li>Les protections contre les tentatives répétées de connexion et les requêtes CSRF.</li>
-          <li>Les formulaires React.</li>
-          <li>Le contexte d'authentification et la déconnexion.</li>
-          <li>Le menu de profil utilisateur.</li>
-        </ul>
+        <p>
+          - <i>L'inscription et la connexion des utilisateurs.</i> <br/>
+          - <i>La gestion des sessions avec PostgreSQL.</i> <br/>
+          - <i>Les protections contre les tentatives répétées de connexion et les requêtes CSRF.</i> <br/>
+          - <i>Les formulaires React.</i> <br/>
+          - <i>Le contexte d'authentification et la déconnexion.</i> <br/>
+          - <i>Le menu de profil utilisateur.</i> <br/>
+        </p>
 
         <p>
           Le travail sur cette branche est destiné à être intégré à <i>main</i> au moyen d'une Pull Request
@@ -721,9 +641,6 @@
         <p>
           Depuis le jalon 2, j'ai pris plusieurs décisions importantes concernant l'architecture de Lore
           Weaver.
-        </p>
-
-        <p>
           J'ai poursuivi la rédaction de mes Architecture Decision Records (ADR) afin de conserver
           une trace des options évaluées et des raisons qui ont motivé mes choix.
         </p>
@@ -759,12 +676,8 @@
         </p>
 
         <p>
-          Ces ADR sont disponibles dans le dossier <i>docs/adr</i> de mon dépôt.
-        </p>
-
-        <p>
-          Liens vers les ADR : [Ajouter ici les liens GitHub correspondant aux ADR rédigés depuis le
-          jalon 2.]
+          Ces ADR sont disponibles dans le dossier <a href="https://github.com/AliciaGagne/LoreWeaver/tree/main/doc/adr">docs/adr</a>
+          de mon dépôt.
         </p>
 
         <h3>8. Prisma Migrate et évolution de la base de données</h3>
@@ -772,9 +685,6 @@
         <p>
           J'ai également poursuivi le travail commencé dans mon entrée précédente concernant
           Prisma Migrate.
-        </p>
-
-        <p>
           Puisque mes tables PostgreSQL existaient déjà avant l'installation de Prisma, j'avais créé
           une migration initiale <i>0_init</i> afin d'établir une référence à partir de la structure existante.
         </p>
@@ -782,9 +692,6 @@
         <p>
           Pendant le développement de l'authentification, la bibliothèque connect-pg-simple a
           créé une nouvelle table session pour enregistrer les sessions Express.
-        </p>
-
-        <p>
           Je souhaitais que cette table soit gérée dans mon historique Prisma plutôt que de dépendre
           uniquement de sa création automatique à l'exécution.
         </p>
@@ -800,9 +707,6 @@
         <p>
           Cette migration décrit les colonnes <i>sid</i>, <i>sess</i> et <i>expire</i>, ainsi que la clé primaire
           et l'index utilisé pour les dates d'expiration.
-        </p>
-
-        <p>
           Comme la table existait déjà dans ma base de développement, je devais aussi tenir compte
           de son état réel afin d'éviter de demander à Prisma de la recréer.
         </p>
@@ -816,9 +720,6 @@
         <p>
           Cette démarche m'a permis de mieux comprendre la différence entre créer une table dans
           une base de données et conserver une représentation versionnée de cette modification.
-        </p>
-
-        <p>
           Elle m'a également rappelé qu'il fallait gérer les migrations de développement et de
           production avec prudence, particulièrement lorsque les bases contiennent déjà des
           données.
@@ -834,13 +735,13 @@
           Les nouveaux tests concernent notamment :
         </p>
 
-        <ul>
-          <li>La validation des informations d'inscription.</li>
-          <li>La vérification des identifiants.</li>
-          <li>Les comportements des contrôleurs de session.</li>
-          <li>La vérification des origines autorisées.</li>
-          <li>La génération et la validation des jetons CSRF.</li>
-        </ul>
+        <p>
+          - <i>La validation des informations d'inscription.</li> <br/>
+          - <i>La vérification des identifiants.</i> <br/>
+          - <i>Les comportements des contrôleurs de session.</i> <br/>
+          - <i>La vérification des origines autorisées.</i> <br/>
+          - <i>La génération et la validation des jetons CSRF.</i> <br/>
+        <p>
 
         <p>
           J'ai aussi conservé des tests manuels effectués au fur et à mesure, notamment avec curl,
@@ -887,9 +788,6 @@
           J'ai progressivement commencé à fournir davantage de contexte dans mes demandes : les
           fichiers concernés, les messages d'erreur complets, les commandes exécutées et les
           résultats obtenus.
-        </p>
-
-        <p>
           Cette approche s'est révélée beaucoup plus utile que de poser une question générale
           comme « Pourquoi mon code ne fonctionne-t-il pas ? ».
         </p>
@@ -898,9 +796,6 @@
           Lorsque mes tests d'authentification échouaient, par exemple, le fait d'examiner les imports
           et de constater que les tests individuels ne démarraient même pas m'a permis de chercher
           un problème dans le chargement du module plutôt que dans la logique du mot de passe.
-        </p>
-
-        <p>
           ChatGPT me proposait différentes hypothèses, mais je devais vérifier laquelle correspondait
           réellement à mon projet.
         </p>
@@ -996,9 +891,6 @@
           Cette conversation accompagne les difficultés rencontrées pendant le développement de
           l'authentification, notamment les problèmes de syntaxe, les imports et l'organisation des
           fonctions.
-        </p>
-
-        <p>
           Elle montre l'importance de transmettre du code et des messages d'erreur concrets plutôt
           que de décrire uniquement le symptôme.
         </p>
@@ -1012,9 +904,6 @@
         <p>
           Cette conversation montre une autre difficulté : plusieurs explications possibles peuvent être
           proposées pour un même message d'erreur.
-        </p>
-
-        <p>
           Elle illustre la nécessité de tester les hypothèses et de ne pas considérer automatiquement
           la première réponse comme la cause réelle du problème.
         </p>
@@ -1153,9 +1042,6 @@
         <p>
           Pour la suite, je souhaite développer les fonctionnalités centrales de Lore Weaver, en
           commençant par la création et la gestion des univers fictifs associés aux utilisateurs.
-        </p>
-
-        <p>
           Mon objectif est de continuer à appliquer les méthodes apprises pendant ce projet :
           développement progressif, tests, documentation et gestion structurée du code source.
         </p>

@@ -46,18 +46,18 @@
         <p>
           Depuis ma dernière entrée de blogue, j'ai apporté plusieurs changements importants à l'architecture de Lore Weaver. Après avoir 
           mis en place mon serveur Express et conçu ma base de données PostgreSQL, j'ai commencé à intégrer de nouveaux outils afin de 
-          faciliter le développement et de rendre mon application accessible en ligne.
+          rendre mon application plus structurée et accessible en ligne.
         </p>
 
         <p>
-          J'ai notamment remplacé mon interface HTML, CSS et JavaScript traditionnelle par React, choisi Neon pour héberger ma base de 
-          données PostgreSQL, intégré Prisma comme ORM et déployé mon application sur Render.
+          J'ai fait évoluer mon frontend vers React, choisi Neon pour héberger ma base de données PostgreSQL, intégré Prisma comme ORM et
+          déployé mon application sur Render.
         </p>
         
         <p>
-          Ces changements m'ont permis de faire progresser considérablement mon projet, mais ils ont également entraîné plusieurs 
-          difficultés, particulièrement en ce qui concerne l'installation des dépendances, les vulnérabilités signalées par npm et la
-          configuration des différents environnements.
+          Ces changements m'ont permis de faire progresser considérablement mon projet et de découvrir plusieurs technologies, mais ils
+          ont également entraîné plusieurs difficultés, particulièrement en ce qui concerne l'installation des dépendances, les 
+          vulnérabilités signalées par npm et la configuration des différents environnements de développement et de production.
         </p>
   
         <h3>Passage à React</h3>
@@ -92,10 +92,10 @@
         </p>
   
         <p>
-          Je ne comprenais pas que ma console me montre ce message d’erreur puisque la valeur <i>default</i> avait bien été inclue dans 
-          mes dossiers. Le premier test que j’ai effectué a donc été de réécrire les instructions <i>export</i> default de mes composants. 
-          Cette solution a, à ma surprise, fonctionné. Mon hypothèse est qu’une erreur se soit glissé à mon insu et que je l’ai corrigée 
-          en réécrivant la ligne correctement ou que je n’ai pas enregistré les modifications correctement la première fois.
+          Je ne comprenais pas pourquoi cette erreur apparaissait sur ma console puisque mes composants semblaient déjà contenir les instructions
+          <i>export default</i>. J'ai donc réécrit les instructions d'exportation concernées. Cette modification a, à ma surprise, permis à 
+          l'application de fonctionner de nouveau. Je n'ai toutefois pas identifié précisément la cause initiale : il est possible qu'une erreur
+          de synthaxe ou une modification qui n'avait pas été correctement enregistrée soit à l'origine du problème.
         </p>
   
         <p>
@@ -105,20 +105,16 @@
         </p>
 
         <p>
-          Cette difficulté m'a permis de mieux comprendre la séparation entre le frontend et le backend, ainsi que le rôle du proxy dans 
-          leur communication.
+          Ces problèmes m'ont permis de mieux comprendre la séparation entre le frontend et le backend, ainsi que l'importance de vérifier
+          que les deux serveurs fonctionnent correctement pendant le développement.
         </p>
-
-
-
 
         
         <h3>Hébergement de PostgreSQL avec Neon</h3>
   
         <p>
-          J’avais pour plan d’utiliser Render pour héberger mon application web. Néanmoins, en raison des limitations du plan offert 
-          gratuitement par cet outil, je devais maintenant trouver une solution pour héberger cette base de données en ligne afin 
-          qu'elle puisse être utilisée par mon application déployée. 
+          Je souhaitais utiliser Render pour héberger mon application web. Cependant, les limitations de son offre gratuite m'ont amenée
+          à chercher une solution distincte pour héberger ma base de données PostgreSQL en ligne.
         </p>
   
         <p>
@@ -129,12 +125,7 @@
         </p>
   
         <p>
-          J’ai eu un peu de difficulté à comprendre la configuration des connexions. Neon propose notamment des connexions mutualisées
-          (<i>pooled</i>) et directes (<i>unpooled</i>), qui ne sont pas nécessairement utilisées pour les mêmes opérations. 
-        </p>
-  
-        <p>
-          J'ai également découvert l'importance de séparer les environnements de développement et de production. Neon offre la création 
+          J'ai découvert l'importance de séparer les environnements de développement et de production. Neon offre la création 
           de plus d’une branche, ce qui me permet d’avoir une branche de développement sur laquelle effectuer mes tests et une branche 
           de production pour les vrais utilisateurs.
         </p>
@@ -145,8 +136,10 @@
         </p>
 
         <p>
-          J'ai donc revu l'utilisation de mon fichier <i>.env</i> et des chaînes de connexion afin que mon serveur local puisse utiliser 
-          la branche de développement, tandis que mon application Render conserve la connexion de production. 
+          J'ai donc revu l'utilisation de mon fichier <i>.env</i> et des chaînes de connexion afin que mon serveur local utilise 
+          la branche de développement, tandis que mon application hébergée sur Render conserve la connexion de production. Cette situation
+          m'a fait réaliser l'importance de vérifier attentivement les connexions utilisées avant d'effectuer des tests qui modifient les
+          données.
         </p>
 
         <p>
@@ -265,18 +258,15 @@
         </p>
 
         <p>
-          Cette solution permettait de cibler précisément la dépendance concernée sans remplacer l'ensemble de Prisma.
+          Cette approche permettait de cibler précisément la dépendance concernée sans remplacer l'ensemble de Prisma. J'ai ainsi pu 
+          explorer une solution plus ciblée, tout en évitant un changement majeur de version qui aurait pu entraîner d'autres problèmes
+          de compatibilité. Suite aux modifications apportées, les dépendances ne causaient pas des avertissements de vulnérabilité.
         </p>
         
         <p>
           Cette expérience m'a surtout appris qu'il est important de comprendre les résultats de <i>npm audit</i> avant d'appliquer 
           automatiquement les corrections proposées. Une vulnérabilité dans une dépendance indirecte nécessite parfois d'examiner 
           plusieurs niveaux de dépendances pour identifier son origine.
-        </p>
-        
-        <p>
-          Elle m'a également permis de mieux comprendre le rôle des fichiers <i>package.json</i> et <i>package-lock.json</i> dans la 
-          gestion des versions.
         </p>
         
         <h3>Utilisation de l'intelligence artificielle</h3>
@@ -289,8 +279,8 @@
 
         <p>
           Les réponses m'ont aidée à distinguer les vulnérabilités proprement dites des avertissements concernant les scripts 
-          d'installation, à comprendre les dépendances transitives et à découvrir la propriété <i>overrides</i>. J'ai ensuite utilisé
-          ces informations pour effectuer les modifications nécessaires à mon projet.
+          d'installation, à comprendre les dépendances transitives et à découvrir la propriété <i>overrides</i>. J'ai toutefois 
+          dû vérifier les propositions en examinant les résultats de mon terminal et en testant les modifications dans mon propre projet.
         </p>
 
         <p>
@@ -322,15 +312,21 @@
         </p>
 
         <p>
-          J'ai notamment commencé à intégrer Prisma Migrate à l'aide d'une migration initiale appelée 0_init. Cette procédure, 
+          J'ai notamment commencé à intégrer Prisma Migrate à l'aide d'une migration initiale appelée <i>0_init</i>. Cette procédure, 
           appelée baselining, permet de représenter la structure actuelle de la base dans l'historique des migrations, sans recréer 
           les tables existantes.
         </p>
 
         <p>
+          Cette étape était particulièrement importante puisque je souhaitais conserver ma base de données existante tout en bénéficiant 
+          d'un historique des modifications pouvant être suivi avec Git.
+        </p>
+        
+        <p>
           J'ai également dû porter une attention particulière à certaines contraintes SQL qui ne sont pas entièrement représentées par 
           Prisma, comme mes index uniques insensibles à la casse et la contrainte empêchant un personnage d'établir une relation avec 
-          lui-même.
+          lui-même. J'ai donc dû tenir en compte de ces éléments spécifiques à PostgreSQL afin de ne pas perdre les règles déjà présentes
+          dans ma base lors de l'intégration de Prisma.
         </p>
 
         <h3>Déploiement de l'application avec Render</h3>
@@ -356,9 +352,13 @@
         </p>
 
         <p>
-          Cette étape m'a permis de mieux comprendre la différence entre un environnement local de développement et une application 
-          réellement déployée sur un serveur distant. Le fait que Render puisse être connecté avec GitHub et utiliser mon dépôt pour 
-          Lore Weaver a grandement facilité le processus.
+          Cette étape m'a permis de mieux comprendre qu'une application qui fonctionne correctement sur mon ordinateur nécessite également
+          une configuration adaptée à son environnement de production. Le déploiement sur Render m'a notamment permis de relier mon dépôt
+          GitHub à un service d'hébergement et de simplifier la publication des modifications apportées au projet.
+        </p>
+
+        <p>
+          Mon application web est accessible sur : <a href="https://lore-weaver.onrender.com/">https://lore-weaver.onrender.com/</a>.
         </p>
 
         <h3>Tests automatisés et intégration continue </h3>
@@ -369,13 +369,16 @@
         </p>
         
         <p>
-          J'ai rencontré un problème lorsque la génération de Prisma Client tentait de récupérer une variable d'environnement destinée à 
-          la connexion PostgreSQL, alors que cette variable n'était pas disponible dans GitHub Actions.
+          J'ai rencontré une erreur (<i>PrismaConfigEnvError</i>) dans GitHub Actions lors de la génération de Prisma Client, puisque
+          la variable d'environnement <i>DATABASE_URL_UNPOOLED</i> n'était pas disponible dans le pipeline d'intégration continue.
         </p>
-        
         <p>
-          J'ai corrigé ce problème en adaptant la configuration de Prisma pour que la génération du client ne nécessite pas 
-          obligatoirement une connexion à la base de données.
+          Pour corriger ce problème, j'ai remplacé <i>env("DATABASE_URL_UNPOOLED")</i> par <i>process.env.DATABASE_URL_UNPOOLED</i> 
+          dans le fichier <i>prisma.config.ts</i> et retiré l'importation de la fonction <i>env</i>.
+        </p>
+        <p>
+          Cette modification permet de générer Prisma Client même en l'absence des variables de connexion PostgreSQL, sans devoir 
+          transmettre les identifiants de la base de données au pipeline d'intégration continue.
         </p>
         
         <p>
@@ -390,19 +393,15 @@
         <h3>Ce que j'ai appris</h3>
 
         <p>
-          Cette période de développement a été particulièrement instructive, car j'ai dû apprendre à utiliser plusieurs outils qui 
-          interagissent entre eux.
+          Cette période de développement m'a permis de mieux comprendre comment plusieurs technologies peuvent fonctionner ensemble dans 
+          une même application. React m'a familiarisée avec la séparation entre le frontend et le backend, tandis que Neon et Render 
+          m'ont permis de découvrir l'hébergement d'une application et la gestion de plusieurs environnements.
         </p>
 
         <p>
-          L'intégration de React m'a permis de mieux comprendre la séparation entre le frontend et le backend. L'utilisation de Neon et 
-          Render m'a familiarisée avec l'hébergement d'une application et la gestion des variables d'environnement.
-        </p>
-
-        <p>
-          Prisma m'a permis de découvrir les ORM, les dépendances transitives et les migrations de bases de données. La difficulté que 
-          j'ai rencontrée lors de l'installation de Prisma m'a aussi rappelé l'importance de prendre les vulnérabilités logicielles au 
-          sérieux, particulièrement dans un projet qui devra gérer des comptes utilisateurs.
+          L'intégration de Prisma m'a également amenée à approfondir mes connaissances sur les ORM, les dépendances transitives et les 
+          migrations de bases de données. Les difficultés rencontrées avec npm m'ont surtout appris à ne pas appliquer automatiquement 
+          les corrections proposées par un outil sans comprendre leur origine et leurs conséquences.
         </p>
         
         <p>
@@ -411,8 +410,8 @@
         </p>
 
         <p>
-          Malgré les difficultés, ces changements ont rendu l'architecture de Lore Weaver plus structurée et mieux adaptée aux 
-          fonctionnalités que je souhaite développer.
+          Malgré ces difficultés, ces changements ont rendu l'architecture de Lore Weaver plus structurée et ont préparé le projet à 
+          l'ajout de fonctionnalités plus complexes, notamment l'authentification des utilisateurs.
         </p>
 
         <h3>Les prochaines étapes</h3>
@@ -423,8 +422,8 @@
         </p>
 
         <p>
-          J'ai commencé à mettre en place l'inscription des utilisateurs avec Express, Prisma et Argon2id afin de ne pas enregistrer 
-          les mots de passe en clair dans PostgreSQL. Je détaillerai les démarches effectuées lors de mon prochain article.
+          J'ai commencé à mettre en place l'inscription des utilisateurs avec Express, Prisma et Argon2id afin de ne pas enregistrer les 
+          mots de passe en clair dans PostgreSQL. Cette fonctionnalité constituera le sujet principal de ma prochaine entrée de blogue.
         </p>
 
         <p>
@@ -433,10 +432,9 @@
         </p>
 
         <p>
-          Je souhaite également poursuivre l'utilisation de Prisma Migrate pour gérer les prochaines modifications de ma base de données,
-          ainsi qu'améliorer mon utilisation de Git en travaillant avec des branches dédiées et des pull requests. Je n’ai jamais 
-          utilisé les branches de Git auparavant. Ce projet constitue ma première utilisation de GitHub et je découvre plusieurs 
-          fonctionnalités de l’outil au fur et à mesure.
+          Je souhaite également poursuivre l'utilisation de Prisma Migrate pour gérer les prochaines modifications de ma base de données 
+          et améliorer mon utilisation de Git en travaillant avec des branches dédiées et des Pull Requests. Ce projet constitue ma 
+          première utilisation approfondie de GitHub et me permet de découvrir progressivement différentes fonctionnalités de l'outil.
         </p>
 
         <p>

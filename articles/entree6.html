@@ -82,7 +82,7 @@
         </p>
 
         <p>
-          Pour représenter cet état dans PostgreSQL, j'utilise le champ <code>date_archivage</code>. Lorsque sa valeur est <code>null</code>, l'univers est considéré comme actif.
+          Pour représenter cet état dans PostgreSQL, j'utilise le champ <i>date_archivage</i>. Lorsque sa valeur est <i>null</i>, l'univers est considéré comme actif.
         </p>
 
         <p>
@@ -116,7 +116,7 @@
         </p>
 
         <p>
-          J'ai également dû réfléchir aux conséquences de la suppression de certains éléments. Par exemple, lorsqu'un lieu est supprimé, les événements qui s'y sont déroulés doivent continuer d'exister. J'ai donc utilisé la règle <code>ON DELETE SET NULL</code> afin de supprimer le lien entre le lieu et les événements sans supprimer ces derniers.
+          J'ai également dû réfléchir aux conséquences de la suppression de certains éléments. Par exemple, lorsqu'un lieu est supprimé, les événements qui s'y sont déroulés doivent continuer d'exister. J'ai donc utilisé la règle <i>ON DELETE SET NULL</i> afin de supprimer le lien entre le lieu et les événements sans supprimer ces derniers.
         </p>
 
         <p>
@@ -144,7 +144,7 @@
         </p>
 
         <p>
-          Pour représenter cette association, j'utilise la table intermédiaire <code>pers_faction</code>, qui contient les identifiants du personnage et de la faction, ainsi que le champ <code>role_faction</code>.
+          Pour représenter cette association, j'utilise la table intermédiaire <i>pers_faction</i>, qui contient les identifiants du personnage et de la faction, ainsi que le champ <i>role_faction</i>.
         </p>
 
         <p>
@@ -162,7 +162,7 @@
         </p>
 
         <p>
-          La table intermédiaire <code>pers_evenement</code> permet de représenter la participation d'un personnage à un événement et de préciser son rôle dans celui-ci. Un personnage peut ainsi participer à plusieurs événements, tandis qu'un événement peut impliquer plusieurs personnages.
+          La table intermédiaire <i>pers_evenement</i> permet de représenter la participation d'un personnage à un événement et de préciser son rôle dans celui-ci. Un personnage peut ainsi participer à plusieurs événements, tandis qu'un événement peut impliquer plusieurs personnages.
         </p>
 
         <p>
@@ -342,7 +342,7 @@
           J'ai démarré mon serveur Node.js en mode débogage dans VS Code, puis j'ai placé un premier point d'arrêt dans la fonction <i>rechercher</i> de mon fichier <i>recherche.controller.js</i>, au moment de récupérer le paramètre de recherche :
         </p>
 
-        <pre><i>const recherche = req.query.q;</i></pre>
+        <p><i>const recherche = req.query.q;</i></p>
 
         <p>
           Lorsque j'ai envoyé ma requête HTTP, l'exécution du programme s'est interrompue au point d'arrêt.
@@ -417,11 +417,11 @@
           En examinant la requête <i>prisma.univers.findMany()</i>, j'ai remarqué la présence du paramètre suivant :
         </p>
 
-        <pre><i>orderBy: {
-  nom_univers: "asc"
-},
+        <p><i>orderBy: {</br>
+  nom_univers: "asc"</br>
+},</br>
 
-take: 1</i></pre>
+take: 1</i></p>
 
         <p>
           Même si la variable <i>limiteResultats</i> contenait la valeur 20, celle-ci n'était pas utilisée dans la requête.

@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Entrée 6 - Lore Weaver</title>
+
+  <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">
+        Blogue | Lore Weaver
+      </a>
+
+      <nav aria-label="Navigation principale">
+        <a href="https://aliciagagne.github.io/LoreWeaver-Blog/index.html">Accueil</a>
+        <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles.html">Articles</a>
+        <a href="https://github.com/AliciaGagne"
+           target="_blank"
+           rel="noopener noreferrer">
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">JOURNAL DE DEVELOPPEMENT</p>
+      <article>
+        <br/>
+        <h2 style="color: var(--text)">Entrée 6 - Finalisation de Lore Weaver et bilan du projet</h2>
+
+        <p>
+          <time datetime="2026-12-21">
+            21 décembre 2026
+          </time>
+        </p>
+
+        <h3><b>Introduction</b></h3>
+
+        <p>
+          Depuis ma dernière entrée de blogue, j'ai poursuivi le développement de Lore Weaver en me concentrant sur les fonctionnalités centrales de mon application. Maintenant que l'authentification des utilisateurs était fonctionnelle, je pouvais enfin développer
+          les fonctionnalités qui étaient à l'origine de mon idée de projet : la création, la gestion et la consultation d'univers fictifs.
+        </p>
+
+        <p>
+          Cette dernière période a été particulièrement chargée. J'ai développé la gestion des univers, des lieux, des personnages, des factions et des événements, ainsi que les différentes associations et relations qui peuvent exister entre ces éléments. J'ai
+          également mis en place un moteur de recherche permettant aux utilisateurs de découvrir les encyclopédies publiques créées par d'autres personnes.
+        </p>
+
+        <p>
+          À la suite des commentaires reçus lors de l'évaluation du jalon 3, je souhaitais également améliorer ma méthode de travail. J'ai davantage utilisé les issues de GitHub pour organiser mon développement, travaillé avec des branches dédiées aux différentes
+          fonctionnalités et pris le temps de me familiariser avec le débogueur de Visual Studio Code.
+        </p>
+
+        <p>
+          Cette dernière entrée de blogue me permettra de présenter les fonctionnalités développées depuis le jalon précédent, mais également de dresser un bilan de l'ensemble du projet, tant sur le plan technique que sur celui de mes apprentissages.
+        </p>
+
+        <h3><b>1. Développement des fonctionnalités centrales de Lore Weaver</b></h3>
+
+        <p><b>Gestion des univers</b></p>
+
+        <p>
+          La première fonctionnalité que j'ai développée après l'authentification est la gestion des univers fictifs.
+        </p>
+
+        <p>
+          Un utilisateur peut maintenant créer un univers en lui attribuant un nom, une description, une histoire et un statut de visibilité, public ou privé. Il peut également consulter ses univers et modifier leurs informations.
+        </p>
+
+        <p>
+          J'ai choisi de mettre en place un système de corbeille plutôt que de supprimer immédiatement un univers lorsqu'un utilisateur souhaite s'en débarrasser. Un univers archivé peut ainsi être restauré pendant une période de sept jours, avant de pouvoir être
+          supprimé définitivement.
+        </p>
+
+        <p>
+          Pour représenter cet état dans PostgreSQL, j'utilise le champ <code>date_archivage</code>. Lorsque sa valeur est <code>null</code>, l'univers est considéré comme actif.
+        </p>
+
+        <p>
+          Cette décision était particulièrement importante puisque la suppression définitive d'un univers entraîne également celle des éléments qui lui sont associés. Je souhaitais donc offrir à l'utilisateur la possibilité de revenir sur une suppression
+          accidentelle.
+        </p>
+
+        <p><b>Gestion des lieux, des personnages, des factions et des événements</b></p>
+
+        <p>
+          J'ai ensuite développé les quatre principales catégories d'éléments qui composent un univers :
+        </p>
+
+        <p>
+          - <i>Les lieux, qui permettent de représenter les différents endroits d'un univers.</i> <br/>
+          - <i>Les personnages, qui permettent de documenter les individus qui y évoluent.</i> <br/>
+          - <i>Les factions, qui représentent les organisations et les différents groupes.</i> <br/>
+          - <i>Les événements, qui permettent de documenter les moments importants de l'histoire d'un univers.</i>
+        </p>
+
+        <p>
+          Chacun de ces éléments possède ses propres pages de création, de consultation et de modification, ainsi que la possibilité d'être supprimé.
+        </p>
+
+        <p>
+          Les événements possèdent également des informations particulières, notamment une date fictive, un ordre chronologique et la possibilité d'être associés à un lieu.
+        </p>
+
+        <p>
+          J'ai choisi de ne pas imposer une date réelle aux événements, puisque certains univers fictifs pourraient utiliser leur propre calendrier ou leur propre manière de représenter le temps.
+        </p>
+
+        <p>
+          J'ai également dû réfléchir aux conséquences de la suppression de certains éléments. Par exemple, lorsqu'un lieu est supprimé, les événements qui s'y sont déroulés doivent continuer d'exister. J'ai donc utilisé la règle <code>ON DELETE SET NULL</code> afin de supprimer le lien entre le lieu et les événements sans supprimer ces derniers.
+        </p>
+
+        <p>
+          L'implémentation de ces fonctionnalités m'a permis de réutiliser l'organisation que j'avais établie précédemment, avec des contrôleurs, des routes, des services JavaScript et des composants React distincts.
+        </p>
+
+        <p>
+          J'ai particulièrement apprécié de constater que le développement devenait progressivement plus facile. Alors que la création de mes premières routes Express m'avait demandé beaucoup de réflexion, je disposais maintenant d'exemples fonctionnels dans mon propre projet sur lesquels je pouvais me baser.
+        </p>
+
+        <h3><b>2. Gestion des associations et des relations</b></h3>
+
+        <p>
+          L'un des objectifs de Lore Weaver était de permettre aux utilisateurs de créer des univers dont les différents éléments sont liés entre eux, plutôt que de simplement créer des fiches indépendantes.
+        </p>
+
+        <p><b>Associations entre personnages et factions</b></p>
+
+        <p>
+          J'ai développé la possibilité d'associer un personnage à une ou plusieurs factions, en lui attribuant éventuellement une fonction au sein de chacune d'entre elles.
+        </p>
+
+        <p>
+          Un personnage pourrait, par exemple, être membre d'une guilde tout en étant conseiller au sein d'un conseil royal.
+        </p>
+
+        <p>
+          Pour représenter cette association, j'utilise la table intermédiaire <code>pers_faction</code>, qui contient les identifiants du personnage et de la faction, ainsi que le champ <code>role_faction</code>.
+        </p>
+
+        <p>
+          Ce champ appartient à l'association plutôt qu'au personnage lui-même. Cette organisation permet à un personnage d'avoir des fonctions différentes selon les factions auxquelles il appartient, sans devoir dupliquer ses informations.
+        </p>
+
+        <p>
+          L'utilisateur peut ajouter, modifier ou retirer ces associations depuis les formulaires de création et de modification des personnages et des factions.
+        </p>
+
+        <p><b>Associations entre personnages et événements</b></p>
+
+        <p>
+          J'ai utilisé une approche similaire pour les associations entre personnages et événements.
+        </p>
+
+        <p>
+          La table intermédiaire <code>pers_evenement</code> permet de représenter la participation d'un personnage à un événement et de préciser son rôle dans celui-ci. Un personnage peut ainsi participer à plusieurs événements, tandis qu'un événement peut impliquer plusieurs personnages.
+        </p>
+
+        <p>
+          Dans les deux cas, la suppression d'une association ne doit pas entraîner la suppression des éléments qui la composent. Retirer un personnage d'une faction ne signifie pas que ce personnage cesse d'exister dans l'univers.
+        </p>
+
+        <p>
+          Le backend vérifie également que les deux éléments appartiennent au même univers avant de permettre la création d'une association.
+        </p>
+
+        <p>
+          J'ai choisi de permettre la gestion des associations depuis les pages de création et de modification, plutôt que directement depuis les pages de détails. Cette décision permet de conserver des pages de consultation plus lisibles et de séparer les fonctionnalités de lecture de celles de modification.
+        </p>
+
+        <p><b>Relations entre personnages</b></p>
+
+        <p>
+          J'ai finalement développé la gestion des relations entre personnages. Cette fonctionnalité permet à l'utilisateur de créer une relation en lui attribuant un type, par exemple « Frère », « Ennemi » ou « Ami », ainsi qu'une description facultative.
+        </p>
+
+        <p>
+          Au départ, j'envisageais de limiter les relations à une seule association entre deux personnages. Après réflexion, j'ai réalisé que cette restriction correspondait mal à la complexité des relations que je souhaitais permettre dans Lore Weaver.
+        </p>
+
+        <p>
+          Deux personnages pourraient, par exemple, être frères tout en étant rivaux.
+        </p>
+
+        <p>
+          J'ai donc choisi d'autoriser plusieurs relations entre deux personnages, à condition que leurs types soient différents.
+        </p>
+
+        <p>
+          J'ai également conservé le caractère directionnel des relations. Une relation allant du personnage A vers le personnage B est distincte d'une relation allant du personnage B vers le personnage A.
+        </p>
+
+        <p>
+          La base de données contient une contrainte d'unicité sur les trois champs suivants :
+        </p>
+
+        <p>
+          - <i>id_pers_source</i> <br/>
+          - <i>id_pers_cible</i> <br/>
+          - <i>type_relation</i>
+        </p>
+
+        <p>
+          Cette contrainte permet d'empêcher la création de relations identiques, sans empêcher l'existence de plusieurs relations différentes entre les mêmes personnages.
+        </p>
+
+        <p>
+          J'ai également vérifié la présence d'une contrainte SQL empêchant un personnage d'être associé à lui-même. Cette vérification est aussi effectuée dans le contrôleur Express, afin de retourner un message d'erreur compréhensible à l'utilisateur.
+        </p>
+
+        <p>
+          Cette fonctionnalité m'a particulièrement intéressée, puisqu'elle m'a demandé de réfléchir à la manière de représenter une réalité complexe dans une base de données relationnelle.
+        </p>
+
+        <h3><b>3. Consultation des encyclopédies publiques</b></h3>
+
+        <p>
+          La dernière fonctionnalité importante de Lore Weaver concerne la consultation des univers publics.
+        </p>
+
+        <p>
+          Je souhaitais que mon application ne soit pas uniquement un outil de gestion personnelle, mais également une plateforme permettant aux utilisateurs de découvrir les univers fictifs créés par d'autres personnes.
+        </p>
+
+        <p><b>Création du moteur de recherche</b></p>
+
+        <p>
+          J'ai développé un moteur de recherche permettant de trouver des utilisateurs à partir de leur pseudonyme, ainsi que des univers à partir de leur nom ou de leur description.
+        </p>
+
+        <p>
+          La recherche est insensible à la casse, ce qui signifie que l'utilisateur n'a pas besoin de respecter exactement les majuscules et les minuscules utilisées dans les informations enregistrées.
+        </p>
+
+        <p>
+          Cette fonctionnalité m'a amenée à réfléchir davantage à la construction des requêtes Prisma.
+        </p>
+
+        <p>
+          Je devais m'assurer que les univers retournés respectaient simultanément plusieurs conditions :
+        </p>
+
+        <p>
+          - <i>L'univers ne doit pas être archivé.</i> <br/>
+          - <i>L'univers doit être public ou appartenir à l'utilisateur connecté.</i> <br/>
+          - <i></i>Le nom ou la description de l'univers doit correspondre au terme recherché.</i>
+        </p>
+
+        <p>
+          J'ai donc construit une requête utilisant une combinaison des opérateurs <i>AND</i> et <i>OR</i>. J’ai utilisé l’intelligence artificielle afin d’explorer la manière dont j’allais développer la requête <i>where</i>.
+        </p>
+
+        <p>
+          La difficulté n'était pas simplement d'effectuer une recherche textuelle, mais de s'assurer que les conditions de visibilité demeuraient respectées, peu importe la manière dont un univers correspondait à la recherche.
+        </p>
+
+        <p>
+          La structure de cette requête fait l'objet d'une transcription que je présenterai dans la section concernant mon utilisation de l'intelligence artificielle.
+        </p>
+
+        <p><b>Consultation des profils et des univers</b></p>
+
+        <p>
+          J'ai également créé une page permettant de consulter le profil d'un autre utilisateur et la liste de ses univers publics actifs.
+        </p>
+
+        <p>
+          Lorsqu'un utilisateur connecté consulte un univers public appartenant à une autre personne, il peut maintenant consulter les différents éléments qui le composent, notamment les lieux, les personnages, les factions et les événements, ainsi que leurs associations.
+        </p>
+
+        <p>
+          Cette fonctionnalité m'a demandé de revoir plusieurs contrôleurs existants. Jusqu'à présent, ceux-ci avaient été conçus en considérant que seul le propriétaire d'un univers pouvait accéder aux informations qui lui étaient associées.
+        </p>
+
+        <p>
+          Je devais maintenant distinguer deux catégories de permissions :
+        </p>
+
+        <p>
+          - <i>Les permissions de consultation, qui peuvent être accordées aux visiteurs d'un univers public.</i> <br/>
+          - <i></i>Les permissions de création, de modification et de suppression, qui demeurent réservées au propriétaire.</i>
+        </p>
+
+        <p>
+          J'ai aussi adapté l'interface React afin que les boutons permettant de créer, de modifier ou de supprimer des éléments ne soient pas affichés lorsqu'un utilisateur consulte l'univers d'une autre personne.
+        </p>
+
+        <p>
+          Il était toutefois important de ne pas considérer cette modification de l'interface comme une véritable protection. Un utilisateur pourrait toujours tenter d'envoyer directement une requête au backend. Les contrôleurs Express doivent donc continuer à vérifier les permissions indépendamment de ce qui est affiché dans React.
+        </p>
+
+        <p>
+          J'ai également profité de cette étape pour améliorer la lisibilité des pages de détails. Les sections facultatives, comme l'histoire, les relations ou les associations, ne sont maintenant affichées que lorsqu'elles contiennent des informations. La description demeure toutefois visible, même lorsqu'elle est vide.
+        </p>
+
+        <h3><b>4. Utilisation du débogueur de Visual Studio Code</b></h3>
+
+        <p>
+          Lors de l'évaluation du jalon 3, mon professeur m'a fait remarquer que mes démarches de résolution de problèmes concernaient principalement des erreurs de syntaxe et d'importation et que je n'avais pas suffisamment utilisé les outils de débogage à ma disposition.
+        </p>
+
+        <p>
+          Je souhaitais donc profiter du développement du moteur de recherche pour apprendre à utiliser le débogueur de VS Code de manière plus approfondie.
+        </p>
+
+        <p><b>Mise en place d'un exercice de débogage</b></p>
+
+        <p>
+          Puisque je connaissais encore peu cet outil, j’ai introduit volontairement une erreur logique dans une première version du contrôleur de recherche. 
+        </p>
+
+        <p>
+          Mon objectif était de reproduire un comportement incorrect, puis d'utiliser le débogueur pour découvrir comment identifier son origine. Il ne s'agissait donc pas d'une erreur de programmation survenue accidentellement, mais d'un exercice volontaire visant à développer une compétence que je maîtrisais peu.
+        </p>
+
+        <p><b>Identification du symptôme</b></p>
+
+        <p>
+          Lorsque j'effectuais une recherche avec le terme « Xandor » dans ma version locale de l’application web, mon API retournait un seul univers, soit « Les légendes de Xandor ».
+        </p>
+
+        <p>
+          Après vérification des données, trois univers auraient dû correspondre à ma recherche.
+        </p>
+
+        <p>
+          Le programme ne présentait aucune erreur de syntaxe et la requête HTTP retournait des données. Le problème concernait donc le comportement du programme plutôt que son incapacité à s'exécuter.
+        </p>
+
+        <p><b>Utilisation des points d'arrêt et de la pile d'appels</b></p>
+
+        <p>
+          J'ai démarré mon serveur Node.js en mode débogage dans VS Code, puis j'ai placé un premier point d'arrêt dans la fonction <i>rechercher</i> de mon fichier <i>recherche.controller.js</i>, au moment de récupérer le paramètre de recherche :
+        </p>
+
+        <pre><i>const recherche = req.query.q;</i></pre>
+
+        <p>
+          Lorsque j'ai envoyé ma requête HTTP, l'exécution du programme s'est interrompue au point d'arrêt.
+        </p>
+
+        <p>
+          Au début, je croyais que mon API ne fonctionnait pas, puisque la page continuait de charger sans afficher de réponse. J'ai réalisé que ce comportement était normal : le serveur n'avait pas encore terminé le traitement de la requête, puisque son exécution
+          était suspendue par le débogueur. J'ai ensuite poursuivi l'exécution étape par étape et consulté le panneau des variables.
+        </p>
+
+        <p>
+          J'ai également examiné la pile d'appels (<i>Call Stack</i>). Celle-ci indiquait que mon programme était arrêté dans la fonction <i>rechercher</i>, appelée à travers les différentes fonctions de routage d'Express, notamment <i>Layer.handleRequest</i> et 
+          <i>Route.dispatch</i>.
+        </p>
+
+        <p>
+          Cette observation m'a permis de confirmer que la requête atteignait bien le contrôleur attendu.
+        </p>
+
+        <p>
+          <img src="https://media.discordapp.net/attachments/974079574998663188/1584440138711441498/image.png?ex=6b2a085e&amp;is=6b28b6de&amp;hm=a5590dbc7b7508255dafd9d6c9ba655d82ec117e467c2deb39b094367722235c&amp;format=webp&amp;quality=lossless"
+            alt="Exécution suspendue" style="max-width: 100%; height: auto;">
+        </p>
+
+        <p>
+          <i>Figure 1 - Exécution suspendue dans le contrôleur de recherche. Le point d'arrêt, les variables surveillées et la pile d'appels permettent de confirmer que la requête HTTP atteint la fonction rechercher.</i>
+        </p>
+
+        <p><b>Observation des variables</b></p>
+
+        <p>
+          J'ai ensuite utilisé le panneau <i>Watch</i> de VS Code afin de surveiller plusieurs expressions et variables pendant l'exécution.
+        </p>
+
+        <p>
+          J'ai notamment observé les valeurs suivantes :
+        </p>
+
+        <p>
+          - <i>req.query.q : "Xandor"</i> <br/>
+          - <i>recherche : "Xandor"</i> <br/>
+          - <i>typeof recherche : "string"</i> <br/>
+          - <i>recherche.trim().length : 6</i> <br/>
+          - <i>termeRecherche : "Xandor"</i> <br/>
+          - <i>limiteResultats : 20</i> <br/>
+          - <i>filtreUnivers.date_archivage : null</i>
+        </p>
+
+        <p>
+          Ces observations m'ont permis d'écarter plusieurs hypothèses. Le terme de recherche était correctement transmis au backend, il était valide et les paramètres de recherche étaient initialisés correctement.
+        </p>
+
+        <p>
+          La variable <i>limiteResultats</i> contenait également la valeur attendue, soit 20.
+        </p>
+
+        <p>
+          J'ai donc poursuivi mon analyse en examinant la requête Prisma responsable de la récupération des univers.
+        </p>
+
+        <p>
+          <img src="https://media.discordapp.net/attachments/974079574998663188/1584442520274993283/image.png?ex=6b2a0a96&amp;is=6b28b916&amp;hm=7466869f9e031da2bd95f3ac82926233e1fd1dacbe67996a93ad3809ca801822&amp;format=webp&amp;quality=lossless" alt="Variables utilisées" style="max-width: 100%; height: auto;">
+        </p>
+
+        <p>
+          <i>Figure 2 - Observation des variables utilisées pour construire la recherche. La limite de résultats est correctement initialisée à 20 et le terme recherché correspond à celui transmis par la requête HTTP.</i>
+        </p>
+
+        <p><b>Identification de la cause du problème</b></p>
+
+        <p>
+          En examinant la requête <i>prisma.univers.findMany()</i>, j'ai remarqué la présence du paramètre suivant :
+        </p>
+
+        <pre><i>orderBy: {
+  nom_univers: "asc"
+},
+
+take: 1</i></pre>
+
+        <p>
+          Même si la variable <i>limiteResultats</i> contenait la valeur 20, celle-ci n'était pas utilisée dans la requête.
+        </p>
+
+        <p>
+          Le paramètre <i>take: 1</i> demandait explicitement à Prisma de retourner au maximum un univers.
+        </p>
+
+        <p>
+          J'ai corrigé la requête en remplaçant la valeur fixe par la variable prévue à cet effet :
+        </p>
+
+        <p><i>orderBy: {</br>
+        nom_univers: "asc"</br>
+        },</br>
+        take: limiteResultats</i></p>
+
+        <p>
+          J'ai ensuite redémarré mon serveur et répété la recherche avec le même terme.
+        </p>
+
+        <p>
+          Cette fois, j'ai obtenu les trois univers attendus.
+        </p>
+
+        <p><b>Ce que je retiens de cette expérience</b></p>
+
+        <p>
+          Même si la correction était relativement simple, cette expérience m'a permis de découvrir une manière différente de résoudre un problème.
+        </p>
+
+        <p>
+          Lors des jalons précédents, j'avais principalement utilisé les messages d'erreur, des instructions <i>console.log()</i> et ChatGPT pour identifier les problèmes rencontrés.
+        </p>
+
+        <p>
+          Le débogueur m'a permis d'observer directement l'état de mon programme pendant son exécution et d'éliminer progressivement les hypothèses qui ne correspondaient pas au problème.
+        </p>
+
+        <p>
+          J'ai également compris l'utilité de la pile d'appels, qui permet de déterminer quelles fonctions ont été appelées avant d'atteindre un point précis du programme.
+        </p>
+
+        <p>
+          Si je devais recommencer le projet, j'utiliserais cet outil beaucoup plus tôt, particulièrement pour les problèmes impliquant plusieurs fonctions asynchrones ou plusieurs étapes de traitement d'une requête.
+        </p>
+
+        <h3><b>5. Autres problèmes de programmation rencontrés depuis le jalon 3</b></h3>
+
+        <p><b>Une page de création de lieux entièrement blanche</b></p>
+
+        <p>
+          Pendant le développement de la gestion des lieux, j'ai rencontré une erreur provoquant l'affichage d'une page blanche lorsque je tentais de créer un lieu.
+        </p>
+
+        <p>
+          La console du navigateur affichait le message suivant :
+        </p>
+
+        <p><i>Uncaught ReferenceError: universInitial is not defined</i></p>
+
+        <p>
+          Dans mon composant <i>CreerLieu.jsx</i>, j'avais déclaré une variable nommée <i>universPreselectionne</i>, mais j'utilisais ensuite la variable <i>universInitial</i> pour initialiser l'état du formulaire.
+        </p>
+
+        <p>
+          Cette incohérence empêchait React d'exécuter correctement le composant.
+        </p>
+
+        <p>
+          J'ai corrigé le nom de la variable afin qu'il corresponde à celui utilisé lors de l'initialisation de l'état.
+        </p>
+
+        <p>
+          Cette erreur était relativement simple, mais elle m'a rappelé l'importance de vérifier les noms des variables lorsque je réutilise la structure d'un composant existant pour développer une nouvelle fonctionnalité.
+        </p>
+
+        <p><b>Un univers restauré toujours considéré comme archivé</b></p>
+
+        <p>
+          Pendant l'implémentation des encyclopédies publiques, j'ai rencontré un problème plus intéressant concernant la distinction entre les données conservées dans PostgreSQL et celles reçues par React.
+        </p>
+
+        <p>
+          Lorsque je consultais un univers qui avait précédemment été archivé, puis restauré, l'application continuait à indiquer que cet univers était archivé. Les boutons permettant de le modifier ou de le supprimer n'étaient donc plus accessibles.
+        </p>
+
+        <p>
+          J'ai d'abord vérifié directement ma base de données PostgreSQL. À ma surprise, la valeur du champ <i>date_archivage</i> était bien <i>null</i>.
+        </p>
+
+        <p>
+          Le problème ne semblait donc pas provenir de la restauration de l'univers dans la base de données.
+        </p>
+
+        <p>
+          J'ai ensuite ajouté temporairement une instruction de débogage dans <i>DetailsUnivers.jsx</i> afin d'observer les informations reçues par mon composant React. L’instruction était la suivante : 
+        </p>
+
+        <p><i>console.log("Débogage de l'univers :", {
+            univers,</br>
+            dateArchivage: univers.date_archivage,</br>
+            typeDateArchivage: typeof univers.date_archivage,</br>
+            estProprietaire, </br>
+            estActif</br>
+            });</i></p>
+
+        <p>
+          La console affichait les valeurs suivantes :
+        </p>
+
+        <p><i>dateArchivage: undefined</br>
+          typeDateArchivage: "undefined"</br>
+          estProprietaire: true</br>
+          estActif: false</i></p>
+
+        <p>
+          Cette observation m'a permis de comprendre que la valeur <i>date_archivage</i> reçue par React ne correspondait pas à celle enregistrée dans PostgreSQL.
+        </p>
+
+        <p>
+          Mon interface vérifiait si la valeur était strictement égale à <i>null</i>. Or, en JavaScript, <i>undefined</i> et <i>null</i> sont deux valeurs distinctes.
+        </p>
+
+        <p>
+          J'ai donc porté mon attention sur la réponse retournée par le backend et sur les champs sélectionnés par Prisma. Après avoir effectué les vérifications nécessaires et redémarré mon serveur, l'univers a de nouveau été reconnu comme actif.
+        </p>
+
+        <p>
+          Cette difficulté m'a appris qu'il ne suffit pas de vérifier les données dans la base de données. Il faut également vérifier leur transmission entre le backend et le frontend.
+        </p>
+
+        <p>
+          Aujourd'hui, je commencerais par examiner directement la réponse HTTP dans l'onglet Réseau des outils de développement du navigateur. Je placerais ensuite un point d'arrêt dans le contrôleur Express ou dans le composant React afin de déterminer à
+          quel moment l'information attendue devient absente.
+        </p>
+
+        <p><b>Des associations inaccessibles dans les encyclopédies publiques</b></p>
+
+        <p>
+          Après avoir rendu les personnages, les factions et les événements des univers publics accessibles aux visiteurs, j'ai remarqué que certaines sections des pages de détails affichaient encore des erreurs.
+        </p>
+
+        <p>
+          Par exemple, lorsque je consultais un personnage appartenant à un univers public, les sections concernant ses factions, ses événements et ses relations indiquaient que le personnage était introuvable.
+        </p>
+
+        <p>
+          Pourtant, les informations générales du personnage étaient correctement affichées.
+        </p>
+
+        <p>
+          J'ai réalisé que ces différentes informations provenaient de plusieurs routes API. Les contrôleurs permettant de consulter les informations générales avaient été adaptés aux univers publics, mais les contrôleurs responsables des associations et des
+          relations vérifiaient encore exclusivement l'identité du propriétaire.
+        </p>
+
+        <p>
+          J'ai donc adapté les filtres Prisma des opérations de consultation, tout en conservant les restrictions existantes pour les opérations de création, de modification et de suppression.
+        </p>
+
+        <p>
+          Cette difficulté m'a également rappelé que la modification d'une règle de permission peut avoir des conséquences sur plusieurs fonctionnalités d'une application.
+        </p>
+
+        <h3><b>6. Gestion du code source et amélioration de ma méthode de travail</b></h3>
+
+        <p>
+          Depuis le début du projet, mon utilisation de GitHub a considérablement évolué.
+        </p>
+
+        <p>
+          Au premier jalon, je découvrais encore le fonctionnement des commits et des dépôts. Lors du jalon 3, j'avais commencé à utiliser les branches et les Pull Requests, mais cette méthode de travail était encore relativement nouvelle pour moi.
+        </p>
+
+        <p>
+          Pour cette dernière période de développement, j'ai essayé d'organiser davantage mon travail en fonction des fonctionnalités à implémenter.
+        </p>
+
+        <p>
+          J'ai notamment travaillé avec des branches dédiées à la gestion des lieux et des événements, des factions, des personnages, des relations entre personnages et des encyclopédies publiques.
+        </p>
+
+        <p>
+          J'ai également pris l'habitude de référencer les numéros des issues dans mes messages de commit et de documenter les fonctionnalités implémentées directement dans les commentaires des issues correspondantes.
+        </p>
+
+        <p>
+          Ces commentaires présentent généralement les modifications apportées au backend, au frontend et aux tests automatisés, ainsi que le résultat obtenu.
+        </p>
+
+        <p>
+          Cette méthode me permet de conserver une trace plus précise du travail effectué et de retrouver plus facilement les modifications associées à une fonctionnalité particulière.
+        </p>
+
+        <p><b>Un conflit lors de l'envoi de ma branche sur GitHub</b></p>
+
+        <p>
+          L'une des difficultés les plus importantes de cette période concernait l'envoi de ma branche <i>relations-personnages</i> sur GitHub.
+        </p>
+
+        <p>
+          Lorsque j'ai initialement exécuté <i>git push</i>, Git m'a indiqué que ma branche locale n'était associée à aucune branche distante.
+        </p>
+
+        <p>
+          J'ai donc tenté d'établir cette association avec la commande suivante :
+        </p>
+
+        <p><i>git push -u origin relations-personnages</i></p>
+
+        <p>
+          Cependant, cette commande a également échoué. Git m'a indiqué que ma branche locale était en retard par rapport à sa version distante :
+        </p>
+
+        <p><i>! [rejected] relations-personnages -&gt; relations-personnages (non-fast-forward)</i></p>
+
+        <p>
+          Pour intégrer les modifications présentes sur GitHub, j'ai utilisé la commande suivante :
+        </p>
+
+        <p><i>git rebase origin/relations-personnages</i></p>
+
+        <p>
+          Cette opération a provoqué plusieurs conflits de fusion, notamment dans les fichiers suivants :
+        </p>
+
+        <p>
+          - <i>src/controllers/relations.controller.js</i> <br/>
+          - <i>src/routes/relations.routes.js</i> <br/>
+          - <i>tests/relations.controller.test.js</i>
+        </p>
+
+        <p>
+          Ces conflits étaient de type <i>add/add</i>, puisque les mêmes fichiers avaient été ajoutés dans les deux historiques, avec des contenus différents.
+        </p>
+
+        <p>
+          Après avoir examiné les modifications, j'ai déterminé que je souhaitais conserver la version locale de ces fichiers, puisqu'elle correspondait à la version que j'avais développée et testée.
+        </p>
+
+        <p>
+          J'ai résolu les conflits, mais une nouvelle tentative de push a échoué.
+        </p>
+
+        <p>
+          En exécutant <i>git status</i>, j'ai obtenu le message suivant :
+        </p>
+
+        <p><i>interactive rebase in progress; onto d82bc07</br>
+
+Last command done (1 command done):</br>
+   pick 5939179 Implémentation des relations entre personnages (#15)</br>
+
+No commands remaining.</br>
+
+You are currently editing a commit while rebasing branch</br>
+'relations-personnages' on 'd82bc07'.</br>
+
+nothing to commit, working tree clean</i></p>
+
+        <p>
+          J'ai alors compris que, même si mes fichiers ne contenaient plus de conflits et que mon répertoire de travail était propre, l'opération de rebase n'était pas terminée.
+        </p>
+
+        <p>
+          Il était encore nécessaire d'exécuter :
+        </p>
+
+        <p><i>git rebase --continue</i></p>
+
+        <p>
+          Une fois l'opération terminée, j'ai pu envoyer ma branche sur GitHub.
+        </p>
+
+        <p>
+          Cette difficulté m'a permis de mieux comprendre le fonctionnement des branches locales et distantes, ainsi que les différentes étapes d'un rebase.
+        </p>
+
+        <p>
+          J'ai également réalisé qu'il est particulièrement important de consulter les informations retournées par <i>git status</i> avant d'exécuter de nouvelles commandes. Un répertoire de travail propre ne signifie pas nécessairement qu'aucune opération Git n'est en cours.
+        </p>
+
+        <p><b>Des fichiers manquants dans une nouvelle branche</b></p>
+
+        <p>
+          Un autre problème est survenu pendant le développement du moteur de recherche.
+        </p>
+
+        <p>
+          Lorsque j'ai exécuté mes tests automatisés, j'ai obtenu une erreur indiquant que le module <i>relations.controller.js</i> était introuvable.
+        </p>
+
+        <p>
+          Le fichier de tests des relations existait dans mon environnement local, mais le contrôleur et les routes correspondantes n'étaient pas présents dans ma branche <i>encyclopedies-publiques</i>.
+        </p>
+
+        <p>
+          Pour comprendre cette situation, j'ai utilisé plusieurs commandes Git :
+        </p>
+
+        <p><i>git log --oneline --all -- src/controllers/relations.controller.js</i></p>
+
+        <p><i>git branch -a --contains 64d42f9</i></p>
+
+        <p><i>git ls-tree -r --name-only origin/main -- src/controllers/relations.controller.js</i></p>
+
+        <p>
+          La première commande m'a permis de retrouver les commits contenant le contrôleur. La deuxième m'a permis de déterminer les branches contenant le commit concerné. La troisième m'a permis de constater que le fichier n'était pas présent dans la branche principale distante.
+        </p>
+
+        <p>
+          J'ai réalisé que la fonctionnalité des relations entre personnages n'avait pas encore été intégrée à <i>main</i>, alors que j'avais déjà commencé à travailler sur la fonctionnalité des encyclopédies publiques.
+        </p>
+
+        <p>
+          J'ai donc fusionné la Pull Request correspondante et intégré les modifications nécessaires à ma nouvelle branche.
+        </p>
+
+        <p>
+          Cette opération a également provoqué un conflit dans <i>app.js</i>. En examinant son contenu, j'ai vérifié que les imports et les déclarations des routes correspondant aux relations et au moteur de recherche étaient tous présents.
+        </p>
+
+        <p>
+          Après avoir résolu le conflit, j'ai exécuté de nouveau mes tests automatisés.
+        </p>
+
+        <p>
+          Cette expérience m'a appris qu'il est important de vérifier que les fonctionnalités dont dépend une nouvelle branche ont bien été intégrées à la branche à partir de laquelle celle-ci est créée.
+        </p>
+
+        <p>
+          Si je devais recommencer, je vérifierais systématiquement l'état de <i>main</i> avant de commencer une nouvelle fonctionnalité. Je privilégierais également des Pull Requests plus petites afin de réduire la quantité de modifications à intégrer simultanément.
+        </p>
+
+        <h3><b>7. Tests automatisés et intégration continue</b></h3>
+
+        <p>
+          J'ai continué à développer mes tests automatisés parallèlement aux fonctionnalités de Lore Weaver.
+        </p>
+
+        <p>
+          Bien que les premiers tests du projet concernaient principalement la création d'un univers et le fonctionnement du serveur Express, ils couvrent maintenant une plus grande partie de l'application.
+        </p>
+
+        <p>
+          Les tests vérifient notamment :
+        </p>
+
+        <p><i>
+          - L'inscription et l'authentification des utilisateurs. <br/>
+          - La gestion des sessions et les protections CSRF. <br/>
+          - La création, la consultation, la modification et la suppression des univers et de leurs différents éléments. <br/>
+          - L'archivage et la restauration des univers. <br/>
+          - La gestion des associations entre personnages, factions et événements. <br/>
+          - La création, la consultation et la suppression des relations entre personnages. <br/>
+          - La validation des données et la prévention des doublons. <br/>
+          - Les permissions des utilisateurs. <br/>
+          - Le fonctionnement du moteur de recherche. <br/>
+          - La protection des univers privés et archivés.</i>
+        </p>
+
+        <p>
+          L'implémentation des encyclopédies publiques m'a également amenée à modifier plusieurs tests existants.
+        </p>
+
+        <p>
+          Certains tests considéraient auparavant que seules les informations appartenant à l'utilisateur connecté pouvaient être consultées. Je devais maintenant tenir compte du fait qu'un autre utilisateur pouvait consulter ces informations lorsqu'elles 
+          appartenaient à un univers public.
+        </p>
+
+        <p>
+          J'ai conservé les vérifications concernant les permissions de modification et de suppression, puisqu'elles demeurent réservées aux propriétaires.
+        </p>
+
+        <p>
+          Par exemple, le fichier <i>relations.controller.test.js</i>, qui contenait initialement 14 tests, en contient maintenant 21. Les nouveaux tests vérifient notamment la consultation des relations dans un univers public, la protection des univers 
+          privés et archivés et l'interdiction de créer ou de supprimer une relation dans un univers appartenant à une autre personne.
+        </p>
+
+        <p>
+          J'ai également adapté les tests des routes HTTP correspondantes.
+        </p>
+
+        <p>
+          L'ensemble des tests automatisés fonctionne avec la commande suivante :
+        </p>
+
+        <p><i>npm test</i></p>
+
+        <p>
+          Cette période m'a permis de mieux comprendre l'utilité des tests automatisés lorsqu'une application évolue. Une modification apportée à une fonctionnalité peut avoir des conséquences sur une autre partie du projet, même lorsque les fonctionnalités semblent distinctes.
+        </p>
+
+        <h3><b>8. Déploiement et version finale de l'application</b></h3>
+
+        <p>
+          Pour héberger Lore Weaver, j'ai retenu les services Render et Neon, que j'avais présentés dans une entrée précédente.
+        </p>
+
+        <p>
+          Render héberge mon application Node.js et Express, tandis que Neon héberge ma base de données PostgreSQL.
+        </p>
+
+        <p>
+          En développement, les serveurs React et Express fonctionnent séparément. En production, Express sert les fichiers compilés de React et continue de gérer les routes de l'API.
+        </p>
+
+        <p>
+          Cette architecture me permet de rendre mon application accessible depuis un navigateur sans demander aux utilisateurs d'installer les dépendances nécessaires à son développement.
+        </p>
+
+        <p>
+          GitHub Actions est utilisé pour automatiser les vérifications du projet, notamment l'installation des dépendances, la génération du client Prisma, l'exécution des tests et la compilation du frontend.
+        </p>
+
+        <p>
+          L'objectif du pipeline CI/CD final est de rendre le processus de vérification et de déploiement automatique, de manière à ce qu'une modification envoyée sur la branche principale puisse être intégrée et déployée sans nécessiter une intervention manuelle.
+        </p>
+
+        <h3><b>9. Décisions d'architecture et réflexion sur l'organisation du code</b></h3>
+
+        <p>
+          Pendant cette dernière période de développement, j'ai également continué à réfléchir à l'organisation de mon code.
+        </p>
+
+        <p>
+          Certaines décisions ne concernaient plus nécessairement le choix d'une technologie, mais plutôt la manière de l'utiliser dans le contexte particulier de Lore Weaver.
+        </p>
+
+        <p><b>Organisation des états dans les formulaires React</b></p>
+
+        <p>
+          En développant les formulaires de création et de modification des différents éléments, j'ai remarqué que plusieurs de mes composants React contenaient un grand nombre d'appels à <i>useState</i>.
+        </p>
+
+        <p>
+          Chaque champ du formulaire possédait généralement son propre état, accompagné d'états supplémentaires concernant le chargement, l'enregistrement et les erreurs.
+        </p>
+
+        <p>
+          Cette organisation fonctionnait correctement, mais elle rendait progressivement certains composants plus longs.
+        </p>
+
+        <p>
+          J'ai donc commencé à me questionner sur deux approches possibles :
+        </p>
+
+        <p><i>
+          - Utiliser un état indépendant pour chaque champ du formulaire. <br/>
+          - Regrouper les informations du formulaire dans un seul objet d'état.
+        </i></p>
+
+        <p>
+          J'ai discuté de ces deux possibilités avec ChatGPT afin de mieux comprendre leurs avantages et leurs inconvénients.
+        </p>
+
+        <p>
+          L'utilisation de plusieurs états indépendants présente l'avantage de rendre chaque variable explicite. Elle peut être particulièrement appropriée lorsqu'un composant contient peu de champs ou lorsque ses différents états représentent des responsabilités
+          indépendantes.
+        </p>
+
+        <p>
+          Le regroupement des champs dans un objet permet toutefois de réduire la répétition du code, notamment lorsque plusieurs champs utilisent une logique de modification similaire.
+        </p>
+
+        <p>
+          Dans le contexte de Lore Weaver, les informations d'un formulaire de création d'univers appartiennent à une même entité et sont généralement transmises ensemble au backend. Il me semblait donc pertinent de les regrouper dans un objet.
+        </p>
+
+        <p>
+          J'ai toutefois choisi de conserver des états indépendants pour les informations concernant le fonctionnement du formulaire, notamment le chargement et les erreurs. Ces informations ne font pas partie des données de l'univers lui-même.
+        </p>
+
+        <p>
+          Cette solution présente également certaines contraintes. Lorsqu'un champ est modifié, il faut conserver les autres propriétés de l'objet et éviter de modifier directement l'état React.
+        </p>
+
+        <p>
+          Cette réflexion m'a permis de comprendre qu'une décision architecturale ne doit pas uniquement reposer sur la réduction du nombre de lignes de code. Elle doit également tenir compte de la lisibilité, de la cohérence des données et des conséquences sur la maintenance du projet.
+        </p>
+
+        <p>
+          J'ai documenté cette décision dans un Architecture Decision Record (ADR).
+        </p>
+
+        <p>
+          Transcription associée : <a href="https://chatgpt.com/share/6b1f8196-6fc4-83ea-ad0e-9b483c3e5625">Discussion sur l'organisation des états React avec ChatGPT</a>.
+        </p>
+
+        <h3><b>10. Mon utilisation de l'intelligence artificielle : bilan de la session</b></h3>
+
+        <p>
+          L'intelligence artificielle a occupé une place importante dans le développement de Lore Weaver.
+        </p>
+
+        <p>
+          Puisque ce projet représentait ma première expérience avec plusieurs des technologies utilisées, ChatGPT m'a permis de progresser plus rapidement et d'obtenir des explications sur des concepts que je connaissais peu.
+        </p>
+
+        <p>
+          Néanmoins, ma manière d'utiliser cet outil a évolué au cours de la session.
+        </p>
+
+        <p><b>Au début du projet : découvrir de nouvelles technologies</b></p>
+
+        <p>
+          Lors des premiers jalons, j'utilisais principalement ChatGPT pour obtenir des informations sur les technologies que je pouvais utiliser.
+        </p>
+
+        <p>
+          Je lui ai notamment demandé de m'expliquer les différences entre différents langages de programmation, frameworks, systèmes de gestion de bases de données et solutions d'hébergement.
+        </p>
+
+        <p>
+          Ces échanges m'ont aidée à comprendre les possibilités qui s'offraient à moi et à prendre mes premières décisions techniques.
+        </p>
+
+        <p>
+          J'utilisais également l'IA pour obtenir des exemples de code et comprendre la manière dont certains outils devaient être configurés.
+        </p>
+
+        <p>
+          À cette étape, mon utilisation était davantage orientée vers la découverte et la recherche de solutions que vers l'évaluation critique des réponses.
+        </p>
+
+        <p><b>Pendant le développement : assistance technique et résolution de problèmes</b></p>
+
+        <p>
+          Lorsque j'ai commencé à intégrer Express, React, Prisma et PostgreSQL, mon utilisation de ChatGPT est devenue plus technique.
+        </p>
+
+        <p>
+          Je lui transmettais régulièrement des messages d'erreur, des fichiers de code et les résultats de commandes exécutées dans mon terminal.
+        </p>
+
+        <p>
+          Cette assistance m'a particulièrement aidée à comprendre :
+        </p>
+
+        <p><i>
+          - Le fonctionnement d'Express et de ses routes. <br/>
+          - La communication entre React et le backend. <br/>
+          - Le fonctionnement des sessions et des protections CSRF. <br/>
+          - Les migrations Prisma. <br/>
+          - Les dépendances npm et leurs vulnérabilités. <br/>
+          - L'utilisation des branches, des conflits et des opérations Git. <br/>
+          - La rédaction de tests automatisés.</i>
+        </p>
+
+        <p>
+          J'ai également utilisé l'IA pour générer ou adapter certaines parties de mon code, notamment des contrôleurs, des composants React et des fichiers de tests.
+        </p>
+
+        <p>
+          Cette assistance m'a permis de gagner du temps, mais elle a également entraîné certaines difficultés. Puisque l'IA ne disposait pas toujours d'une représentation complète de mon projet, les solutions proposées ne correspondaient pas systématiquement à son organisation réelle.
+        </p>
+
+        <p><b>Une utilisation plus orientée vers la réflexion</b></p>
+
+        <p>
+          Depuis le dernier jalon, j'ai essayé d'utiliser davantage ChatGPT comme un outil de discussion technique, plutôt que de lui demander systématiquement de produire une solution complète.
+        </p>
+
+        <p>
+          Ma réflexion concernant l'organisation des états React en est un premier exemple.
+        </p>
+
+        <p>
+          Plutôt que de demander simplement à ChatGPT de réduire la longueur de mes composants, j'ai souhaité comprendre dans quelles situations il était préférable d'utiliser plusieurs états indépendants ou un objet regroupant les champs d'un formulaire.
+        </p>
+
+        <p>
+          Cette discussion m'a amenée à réfléchir aux responsabilités de chaque état et à documenter une décision adaptée à mon projet.
+        </p>
+
+        <p>
+          Un deuxième exemple concerne la structure de la requête Prisma utilisée pour le moteur de recherche.
+        </p>
+
+        <p>
+          J'ai discuté avec ChatGPT de la manière de combiner les opérateurs <i>AND</i> et <i>OR</i> afin de respecter les conditions de visibilité des univers.
+        </p>
+
+        <p>
+          J'ai ensuite élaboré la requête suivante :
+        </p>
+
+        <p><i>const filtreUnivers = {</br>
+  date_archivage: null,</br>
+
+  AND: [</br>
+    {</br>
+      OR: [</br>
+        { est_public: true },</br>
+        { id_user: req.session.userId }</br>
+      ]</br>
+    },</br>
+
+    {</br>
+      OR: [</br>
+        {</br>
+          nom_univers: {</br>
+            contains: termeRecherche,</br>
+            mode: "insensitive"</br>
+          }</br>
+        },</br>
+        {</br>
+          desc_univers: {</br>
+            contains: termeRecherche,</br>
+            mode: "insensitive"</br>
+          }</br>
+        }</br>
+      ]</br>
+    }</br>
+  ]</br>
+};</i></p>
+
+        <p>
+          J'ai demandé à ChatGPT d'évaluer cette structure et de m'expliquer si elle correspondait aux conditions que je souhaitais imposer.
+        </p>
+
+        <p>
+          Cette démarche m'a permis de comprendre pourquoi il était important de séparer les conditions de visibilité des conditions de correspondance textuelle.
+        </p>
+
+        <p>
+          Si ces conditions étaient regroupées incorrectement dans un seul opérateur <i>OR</i>, un univers privé pourrait potentiellement être retourné simplement parce que son nom correspond au terme recherché.
+        </p>
+
+        <p>
+          J'ai trouvé cette utilisation de l'IA particulièrement intéressante, puisqu'elle m'a permis d'approfondir mon raisonnement avant d'intégrer le code à mon projet.
+        </p>
+
+        <p>
+          Transcription associée : <a href="https://chatgpt.com/share/6b28fb23-0c60-83e9-8dc5-a81bd58eb94f">Lien</a>.
+        </p>
+
+        <p><b>Les moments où l'intelligence artificielle m'a déçue</b></p>
+
+        <p>
+          L'une des principales limites que j'ai constatées est que les réponses de ChatGPT peuvent sembler convaincantes, même lorsqu'elles ne correspondent pas entièrement à mon problème.
+        </p>
+
+        <p>
+          À plusieurs reprises, des solutions proposées contenaient des incohérences dans les noms des variables, les imports ou les chemins de fichiers. J'ai donc appris à préciser davantage mes attentes et à fournir l’ensemble du contexte nécessaire pour
+          permettre à cet outil de m’appuyer à son plein potentiel.
+        </p>
+
+        <p><b>Les moments où l'intelligence artificielle m'a surprise</b></p>
+
+        <p>
+          J'ai été particulièrement surprise par la capacité de ChatGPT à m'accompagner dans l'apprentissage de nouveaux outils.
+        </p>
+
+        <p>
+          À plus d’une reprise, je lui ai demandé de m’aider à installer et mettre en place un nouvel outil avec lequel je n’étais pas familière. J'ai également apprécié la possibilité de discuter de plusieurs solutions techniques avant de prendre une décision.
+        </p>
+
+        <p>
+          Les échanges concernant les états React et les filtres Prisma m'ont permis de mieux comprendre les conséquences de certaines décisions qui auraient pu sembler relativement simples au départ.
+        </p>
+
+        <p>
+          Je retiens que l'IA ne possède pas nécessairement toute l'information nécessaire pour prendre une décision à ma place, mais qu'elle peut m'aider à identifier les questions que je devrais me poser.
+        </p>
+
+        <h3><b>11. Sélection des transcriptions de la session</b></h3>
+
+        <p>
+          Afin d'illustrer l'évolution de mon utilisation de l'intelligence artificielle, j'ai sélectionné plusieurs conversations correspondant à différentes étapes du projet.
+        </p>
+
+        <p><b>Premiers choix techniques et configuration du projet - Jalons 1 et 2</b></p>
+
+        <p>
+          Pendant les premiers jalons, j'utilisais principalement ChatGPT pour découvrir les technologies disponibles, comprendre le fonctionnement de Node.js et Express et configurer mon environnement de développement. J’ai, par exemple, une transcription de mon utilisation de l’IA pour m’assister dans mon utilisation de PostegreSQL, un outil avec lequel je n’étais pas familière.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/share/6aef7cd4-757c-83ea-bb5b-7c26ce116758">Lien</a>
+        </p>
+
+        <p><b>Installation de Prisma et analyse des vulnérabilités npm - Jalon 3</b></p>
+
+        <p>
+          Cette conversation accompagne l'intégration de Prisma et les difficultés rencontrées avec certaines dépendances indirectes.
+        </p>
+
+        <p>
+          Elle montre comment j'ai utilisé l'IA pour interpréter les résultats de commandes npm et évaluer différentes solutions, notamment le changement de version et l'utilisation de la propriété <i>overrides</i>.
+        </p>
+
+        <p>
+          La démarche est présentée dans l'<a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree4.html">entrée 4</a> de mon blogue.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/share/6b118248-b3ec-83e8-9c41-c9f47f0c078d">Lien</a>
+        </p>
+
+        <p><b>Débogage des contrôleurs et de l'authentification - Jalon 3</b></p>
+
+        <p>
+          Cette conversation illustre une utilisation de l'IA davantage orientée vers la correction d'erreurs de syntaxe, d'importation et d'organisation du code.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/share/6b1db9c3-7fb0-83e9-b706-81c55ed6be2c">Lien</a>
+        </p>
+
+        <p>
+          <b>Page blanche du formulaire d'inscription React - Jalon 3</b>
+        </p>
+
+        <p>
+          Cette conversation présente plusieurs hypothèses concernant un problème d'intégration de React Router.
+        </p>
+
+        <p>
+          Elle illustre notamment les limites de l'IA lorsqu'une première solution proposée ne correspond pas exactement à l'origine du problème.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/share/6b1e0e2c-ec6c-83e9-9b1b-cd8327c31f16">Lien</a>
+        </p>
+
+        <p><b>Organisation des états React - Jalon 4</b></p>
+
+        <p>
+          Cette conversation illustre une utilisation de l'IA comme outil de réflexion architecturale. J'ai comparé différentes manières d'organiser les états d'un formulaire avant de prendre une décision adaptée aux besoins de Lore Weaver.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/share/6b1f8196-6fc4-83ea-ad0e-9b483c3e5625">Lien</a>
+        </p>
+
+        <p>
+          <b>Structure de la requête Prisma du moteur de recherche - Jalon 4</b>
+        </p>
+
+        <p>
+          Cette conversation illustre une démarche dans laquelle j'ai cherché à comprendre la structure d'une requête avant de proposer ma propre solution et de la faire évaluer par l'IA.
+        </p>
+
+        <p>
+          Transcription ChatGPT : <a href="https://chatgpt.com/c/6b277197-7674-83e9-8ff5-a419bc930f22">Lien</a>
+        </p>
+
+        <p>
+          Ces différentes transcriptions permettent de constater que mon utilisation de l'intelligence artificielle est progressivement passée de la recherche de solutions et de la génération de code à une démarche davantage axée sur la comparaison, 
+          la compréhension et la vérification des solutions proposées.
+        </p>
+
+        <p>
+          Je ne considère toutefois pas cette évolution comme entièrement linéaire. Même dans les dernières étapes du projet, j'ai continué à demander de l'aide pour générer et modifier certains fichiers. La principale différence réside dans ma capacité à
+          comprendre, à remettre en question et à vérifier ces propositions.
+        </p>
+
+        <h3><b>12. Les outils et bibliothèques open source utilisés</b></h3>
+
+        <p>
+          Le développement de Lore Weaver m'a permis de découvrir plusieurs outils open source et de mieux comprendre leur place dans la création d'une application web.
+        </p>
+
+        <p><b>Node.js et Express</b></p>
+
+        <p>
+          J'ai choisi Node.js et Express afin de pouvoir utiliser JavaScript autant dans le frontend que dans le backend.
+        </p>
+
+        <p>
+          Express m'a permis de structurer les routes de mon application, de créer mes propres contrôleurs et d'intégrer progressivement les fonctionnalités nécessaires.
+        </p>
+
+        <p>
+          Contrairement à un framework proposant davantage de fonctionnalités intégrées, Express m'a amenée à développer et à configurer moi-même plusieurs mécanismes, notamment l'authentification et la gestion des permissions.
+        </p>
+
+        <p>
+          Cette approche m'a demandé davantage de travail, mais elle m'a également permis de mieux comprendre les responsabilités du serveur.
+        </p>
+
+        <p><b>PostgreSQL</b></p>
+
+        <p>
+          J'ai choisi PostgreSQL pour représenter les nombreuses relations entre les éléments de Lore Weaver.
+        </p>
+
+        <p>
+          Les clés étrangères, les contraintes d'unicité et les règles de suppression ont occupé une place particulièrement importante dans mon projet.
+        </p>
+
+        <p>
+          Par exemple, les contraintes de la base de données permettent d'empêcher la création de certaines relations incohérentes, tandis que les règles de suppression permettent de déterminer ce qui arrive aux associations lorsque leurs éléments sont supprimés.
+        </p>
+
+        <p>
+          L'utilisation d'une base de données relationnelle correspondait donc directement à la nature de mon application.
+        </p>
+
+        <p><b>Prisma ORM</b></p>
+
+        <p>
+          Prisma m'a permis de représenter la structure de PostgreSQL dans un fichier de schéma et de centraliser une partie des interactions entre mon backend et la base de données.
+        </p>
+
+        <p>
+          J'ai particulièrement apprécié de pouvoir représenter les conditions de recherche et les relations entre les tables à l'aide d'objets JavaScript.
+        </p>
+
+        <p>
+          Prisma Migrate m'a également permis de conserver un historique versionné des modifications apportées à ma base de données.
+        </p>
+
+        <p>
+          Cette solution présente toutefois certaines limites. Toutes les contraintes SQL de ma base ne peuvent pas être entièrement représentées dans le schéma Prisma. Il était donc nécessaire de comprendre les migrations et de continuer à vérifier directement
+          certaines contraintes dans PostgreSQL.
+        </p>
+
+        <p><b>React, React Router et Vite</b></p>
+
+        <p>
+          React m'a permis de développer une interface dynamique composée de plusieurs composants réutilisables.
+        </p>
+
+        <p>
+          Dans Lore Weaver, cette approche s'est révélée particulièrement utile puisque plusieurs pages partagent des structures similaires, notamment les formulaires, les listes d'éléments et les pages de détails.
+        </p>
+
+        <p>
+          React Router permet de gérer la navigation entre les différentes pages, tandis que Vite facilite le développement local et la compilation du frontend.
+        </p>
+
+        <p>
+          L'introduction de ces outils a toutefois augmenté le nombre de dépendances et la complexité initiale de l'application.
+        </p>
+
+        <p><b>Argon2id, express-session et connect-pg-simple</b></p>
+
+        <p>
+          Ces bibliothèques m'ont permis de développer le système d'authentification de Lore Weaver.
+        </p>
+
+        <p>
+          Argon2id est utilisé pour le hachage des mots de passe, tandis qu'express-session et connect-pg-simple permettent de gérer et de conserver les sessions authentifiées dans PostgreSQL.
+        </p>
+
+        <p>
+          J'ai préféré utiliser des bibliothèques existantes plutôt que de tenter de développer moi-même des mécanismes de hachage ou de gestion des sessions.
+        </p>
+
+        <p>
+          Cette décision m'a permis de me concentrer sur leur intégration et sur la compréhension des protections nécessaires à mon application.
+        </p>
+
+        <p><b>Le module node:test</b></p>
+
+        <p>
+          J'ai choisi le module de tests intégré à Node.js plutôt que d'ajouter un framework de tests supplémentaire.
+        </p>
+
+        <p>
+          Celui-ci répondait aux besoins de mon projet et m'a permis de développer des tests de contrôleurs et des tests de routes HTTP sans introduire une nouvelle bibliothèque dédiée aux tests.
+        </p>
+
+        <p>
+          J'ai également utilisé des clients Prisma simulés afin de pouvoir vérifier plusieurs fonctionnalités sans dépendre systématiquement d'une connexion à ma base de données distante.
+        </p>
+
+        <p><b>Git, GitHub Actions, Neon et Render</b></p>
+
+        <p>
+          Git constitue également un outil open source essentiel à mon projet. Il m'a permis de conserver un historique des modifications, de travailler sur différentes branches et d'intégrer progressivement mes fonctionnalités.
+        </p>
+
+        <p>
+          GitHub Actions, Neon et Render sont quant à eux des services complémentaires qui m'ont permis d'automatiser mes vérifications et d'héberger mon application. Je distingue ces plateformes et leurs offres d'hébergement des bibliothèques open source utilisées dans mon code.
+        </p>
+
+        <p>
+          L'une des choses que je retiens concernant l'utilisation de l'open source est que la disponibilité d'une bibliothèque ne signifie pas que son intégration sera nécessairement simple.
+        </p>
+
+        <p>
+          Il faut également comprendre ses dépendances, ses limitations, sa compatibilité avec les autres outils et les responsabilités qu'elle laisse au développeur.
+        </p>
+
+        <h3><b>13. Bilan des problèmes rencontrés au cours de la session</b></h3>
+
+        <p>
+          Tout au long du développement de Lore Weaver, j'ai rencontré des problèmes de différentes natures. Certains concernaient des erreurs relativement simples dans mon code, tandis que d'autres concernaient la configuration des outils, la gestion des
+          données ou l'organisation de mon travail.
+        </p>
+
+        <p>
+          Cette section permet de regrouper les principales difficultés rencontrées pendant la session et de revenir sur les solutions apportées.
+        </p>
+
+        <p><b>Jalon 1 - Planification et découverte des outils</b></p>
+
+        <p>
+          <b>Découverte de GitHub et des tests automatisés</b>
+        </p>
+
+        <p>
+          Au début du projet, je connaissais peu le fonctionnement des dépôts Git, des commits et des pipelines d'intégration continue. J'ai dû apprendre à utiliser ces outils parallèlement au développement de l'application.
+        </p>
+
+        <p>
+          <b>Conception du modèle de données et définition de la portée du projet</b>
+        </p>
+
+        <p>
+          La quantité de fonctionnalités envisagées représentait un risque pour la réalisation du projet dans le cadre d'une seule session universitaire. J'ai dû réfléchir aux fonctionnalités essentielles et à la manière de représenter les nombreuses relations entre les éléments d'un univers.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree1.html">Entrée 1 - Les débuts de Lore Weaver</a>
+        </p>
+
+        <p>
+          <b>Jalon 2 - Mise en place du serveur, de la base de données et de l'intégration continue</b>
+        </p>
+
+        <p>
+          <b>Échec des tests dans GitHub Actions</b>
+        </p>
+
+        <p>
+          Les tests fonctionnaient localement, mais échouaient dans GitHub Actions puisque les dépendances du projet n'étaient pas installées dans son environnement d'exécution.
+        </p>
+
+        <p>
+          J'ai corrigé le pipeline en ajoutant une étape exécutant <i>npm ci</i> avant les tests.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree2.html">Entrée 2 - Mise en place d’Express et premiers tests du serveur</a>
+        </p>
+
+        <p>
+          <b>Conception et intégration de la base de données PostgreSQL</b>
+        </p>
+
+        <p>
+          La conception d'une base relationnelle destinée à une application complète m'a demandé de réfléchir aux tables, aux clés étrangères et aux contraintes nécessaires pour maintenir la cohérence des données. J’ai également continué le travail continue d’ajouter aux tests automatisés et de contribuer à leur amélioration continue.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree3.html"> Entrée 3 - Mise en place de PostgreSQL et conception du schéma relationnel</a>
+        </p>
+
+        <p>
+          <b>Désynchronisation entre mon dépôt Git local et distant</b>
+        </p>
+
+        <p>
+          J'avais effectué des modifications à la fois dans VS Code et directement sur GitHub. Cette situation a entraîné des incohérences entre les deux environnements et la perte de certaines modifications lors de leur intégration.
+        </p>
+
+        <p>
+          Cette expérience m'a amenée à privilégier VS Code pour les modifications du code source et à vérifier plus fréquemment l'état de mon dépôt.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree3.html"> Entrée 3 - Mise en place de PostgreSQL et conception du schéma relationnel</a>
+        </p>
+
+        <p><b>Jalon 3 - Modernisation de l'architecture et authentification</b></p>
+
+        <p>
+          - <b>Intégration de React :</b> des erreurs d'exportation des composants provoquaient l'affichage d'une page blanche, tandis qu'une erreur HTTP 502 résultait de l'absence de serveur Express actif. <br/>
+          - <b>Configuration de Neon :</b> une mauvaise configuration des variables d'environnement entraînait l'enregistrement de données de test dans la base de production. <br/>
+          - <b>Intégration de Prisma :</b> plusieurs difficultés concernaient les vulnérabilités des dépendances indirectes, les migrations d'une base de données existante et la génération du client Prisma dans GitHub Actions.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree4.html"> Entrée 4 - Modernisation de Lore Weaver avec React, Prisma, Neon et Render</a>
+        </p>
+
+        <p>
+          - <b>Erreurs de programmation :</b> des erreurs de syntaxe, d'importation et de déclaration des routes empêchaient certaines fonctionnalités d'authentification de fonctionner. <br/>
+          - <b>Authentification avec React :</b> des incohérences liées à React Router et à l'actualisation du contexte d'authentification perturbaient l'affichage de l'interface. <br/>
+          - <b>Limitation des tentatives de connexion :</b> la configuration du mécanisme de limitation nécessitait des vérifications supplémentaires. <br/>
+          - <b>Gestion des migrations avec Git :</b> certains fichiers nécessaires à la création de la table des sessions n'avaient pas été ajoutés au dépôt.
+        </p>
+
+        <p>
+          Billet associé : <a href="https://aliciagagne.github.io/LoreWeaver-Blog/articles/entree5.html"> Entrée 5 - Authentification, débogage et gestion du code source de Lore Weaver</a>
+        </p>
+
+        <p><b>Jalon 4 - Développement des fonctionnalités et finalisation</b></p>
+
+        <p>
+          - <b>Erreurs dans React :</b> une variable non définie empêchait l'affichage du formulaire de création des lieux, tandis qu'une propriété manquante dans la réponse du backend faisait apparaître un univers restauré comme étant toujours archivé. <br/>
+          - <b>Gestion du code source :</b> des conflits entre les branches locales et distantes, un rebase incomplet et l'intégration tardive de certaines fonctionnalités à la branche principale ont compliqué le développement. <br/>
+          - <b>Permissions des encyclopédies publiques :</b> certains contrôleurs et tests automatisés utilisaient encore les anciennes règles de consultation réservées aux propriétaires. J'ai dû les adapter pour permettre la consultation des univers publics sans compromettre les permissions de modification. <br/>
+          - <b>Exercice de débogage du moteur de recherche :</b> une limite de résultats volontairement incorrecte m'a permis d'apprendre à utiliser les points d'arrêt, les variables surveillées et la pile d'appels du débogueur de VS Code.
+        </p>
+
+        <p>
+          Billet associé : Entrée 6, sections 4 à 7
+        </p>
+
+        <p><b>Les problèmes qui m'ont demandé le plus de temps</b></p>
+
+        <p>
+          Avec du recul, les problèmes qui m'ont demandé le plus de réflexion ne concernaient pas toujours les erreurs de programmation les plus complexes.
+        </p>
+
+        <p>
+          La configuration de Prisma, notamment la gestion des dépendances indirectes et des migrations d'une base existante, a représenté une difficulté importante. Je devais comprendre plusieurs outils simultanément, tout en évitant de compromettre les données ou la stabilité du projet.
+        </p>
+
+        <p>
+          Les difficultés rencontrées avec Git ont également été particulièrement coûteuses en temps. Contrairement à une erreur de syntaxe, un problème de gestion du code source peut affecter plusieurs fichiers ou plusieurs fonctionnalités à la fois. Je devais également m'assurer de ne pas perdre les modifications déjà effectuées.
+        </p>
+
+        <p>
+          Enfin, l'implémentation des encyclopédies publiques m'a demandé davantage de travail que prévu, puisqu'elle nécessitait de revoir les permissions de plusieurs contrôleurs déjà fonctionnels, d'adapter l'interface et de modifier les tests automatisés correspondants.
+        </p>
+
+        <p><b>Ce que je ferais aujourd'hui pour éviter ces problèmes</b></p>
+
+        <p>
+          Si je devais recommencer Lore Weaver, j'adopterais plusieurs pratiques dès le début du projet :
+        </p>
+
+        <p>
+          - Développer les fonctionnalités dans des branches plus petites et les intégrer régulièrement à la branche principale. <br/>
+          - Vérifier systématiquement l'état de mon dépôt avant de changer de branche ou d'effectuer une fusion. <br/>
+          - Séparer clairement les environnements de développement et de production dès la conception du projet. <br/>
+          - Prévoir une stratégie de migration avant de créer et de modifier les tables de la base de données. <br/>
+          - Utiliser le débogueur plus tôt, particulièrement pour les erreurs de logique et les problèmes de communication entre les différentes composantes. <br/>
+          - Exécuter régulièrement les tests automatisés, plutôt que d'attendre la fin d'une fonctionnalité complète. <br/>
+          - Documenter les problèmes au moment où ils surviennent, en conservant les messages d'erreur, les captures d'écran et les résultats des vérifications. <br/>
+          - Examiner les solutions proposées par l'IA avant de les intégrer à mon projet.
+        </p>
+
+        <h3><b>14. Ce que ce projet m'a appris que je n'aurais pas appris autrement</b></h3>
+
+        <p>
+          Avant de commencer Lore Weaver, j'avais déjà acquis certaines connaissances en programmation et en bases de données dans le cadre de mes études.
+        </p>
+
+        <p>
+          Néanmoins, je n'avais jamais eu l'occasion de réunir autant de technologies dans un même projet et de prendre en charge l'ensemble du processus de développement d'une application web.
+        </p>
+
+        <p>
+          L'une des principales différences entre ce projet et les exercices réalisés dans mes autres cours est que les décisions prises à une étape pouvaient avoir des conséquences plusieurs semaines plus tard.
+        </p>
+
+        <p>
+          Par exemple, la structure de ma base de données devait permettre l'ajout de nouvelles fonctionnalités. L'organisation de mes contrôleurs devait faciliter leur modification lorsque j'ai introduit les encyclopédies publiques. Les choix concernant
+          l'authentification devaient également demeurer cohérents avec les permissions des utilisateurs.
+        </p>
+
+        <p>
+          Cette interdépendance m'a permis de mieux comprendre l'importance de l'architecture d'une application.
+        </p>
+
+        <p>
+          J'ai également appris à utiliser GitHub dans un contexte plus concret. Je comprends maintenant davantage l'utilité des branches, des Pull Requests, des issues et de l'intégration continue.
+        </p>
+
+        <p>
+          Bien que j'aie travaillé seule, ces outils m'ont permis de découvrir des méthodes de travail que je pourrais réutiliser dans un contexte professionnel ou dans un projet d'équipe.
+        </p>
+
+        <p>
+          Sur le plan de la sécurité, ce projet m'a permis d'appliquer plusieurs concepts à une application réelle, notamment le hachage des mots de passe, la gestion des sessions, la protection CSRF et la vérification des permissions côté serveur.
+        </p>
+
+        <p>
+          J'ai aussi réalisé que le développement logiciel ne consiste pas uniquement à écrire du code qui fonctionne. Il faut également être capable d'expliquer ses décisions, de vérifier le comportement du programme, de gérer les modifications et de maintenir
+          la cohérence de l'ensemble.
+        </p>
+
+        <p>
+          Finalement, j'ai appris à mieux utiliser l'intelligence artificielle comme outil d'assistance. Je suis davantage capable de formuler des questions précises, de comparer différentes solutions et de reconnaître certaines limites dans les propositions qui
+          me sont faites.
+        </p>
+
+        <h3><b>Conclusion</b></h3>
+
+        <p>
+          Le développement de Lore Weaver a représenté une expérience particulièrement enrichissante pour moi.
+        </p>
+
+        <p>
+          Au début de la session, mon application était principalement une idée accompagnée d'une première structure de projet. Au fil des jalons, j'ai progressivement développé son architecture, créé sa base de données, intégré une interface React, mis en place
+          l'authentification et développé les fonctionnalités de création et de gestion d'univers fictifs.
+        </p>
+
+        <p>
+          Lore Weaver permet maintenant aux utilisateurs de créer leurs propres univers, d'y organiser des personnages, des lieux, des factions et des événements, d'établir des relations entre ces éléments et de consulter les encyclopédies publiques créées par
+          d'autres utilisateurs.
+        </p>
+
+        <p>
+          Bien que certaines améliorations pourraient encore être apportées, notamment à l'apparence de l'interface et à l'organisation de certaines parties du code, je considère que l'application répond à la vision principale que j'avais établie au début du projet.
+        </p>
+
+        <p>
+          Je suis particulièrement satisfaite d'avoir pu développer une application complète en utilisant des technologies que je connaissais peu ou pas avant cette session.
+        </p>
+
+        <p>
+          Au-delà du résultat final, je retiens surtout l'évolution de ma méthode de travail. J'ai appris à organiser un projet sur une plus longue période, à documenter mes décisions, à utiliser des tests automatisés, à gérer des conflits de code source et à
+          examiner le comportement de mon programme à l'aide d'outils de débogage.
+        </p>
+
+        <p>
+          Si je poursuivais le développement de Lore Weaver, je souhaiterais notamment améliorer son interface utilisateur, réduire certaines répétitions dans le code et développer de nouvelles fonctionnalités de visualisation des relations et de la chronologie
+          des univers. Une fonctionnalité permettant à plusieurs utilisateurs d’être auteurs et de travailler sur le même univers pourrait également être intéressante dans une évolution future.
+        </p>
+
+        <p>
+          Cette dernière entrée marque toutefois la fin du développement de Lore Weaver dans le cadre du cours INF 1410.
+        </p>
+
+        <p>
+          Je termine ce projet avec une compréhension beaucoup plus concrète du développement d'une application web, mais également avec de nouvelles compétences que je pourrai réutiliser dans mes futurs projets universitaires et professionnels.
+        </p>
+
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Lore Weaver - Blogue de développement</p>
+  </footer>
+
+</body>
+</html>
